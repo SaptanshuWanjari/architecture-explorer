@@ -1,58 +1,66 @@
-
 {
-  "system": "Git History Architecture Analyzer - A Python-based tool that mines Git repositories to extract commit history, ownership, temporal patterns, and dependency graphs, then uses an LLM and Mermaid to produce architecture analysis artifacts (architecture.json). Built in a single rapid scaffolding session by one author.",
+  "system": "Git History Architecture Discovery Tool: a Python pipeline that mines a target Git repository, runs commit/ownership/temporal/dependency/heatmap analyses, and emits a structured architecture model (JSON, Mermaid, Markdown) optionally enriched by an LLM.",
   "subsystems": [
     {
-      "name": "Git Data Acquisition",
-      "confidence": 95,
+      "name": "Data Ingestion Layer",
+      "confidence": 90,
       "evidence": [
-        "git_miner.py (59 LOC) first commit, uses subprocess and json",
-        "File name 'git_miner' and commit message 'refactor: add git miner'",
-        "main.py imports git_miner"
+        "git_miner.py is the sole producer of raw commit data, depending on subprocess (to invoke git) and json (to load commit objects)",
+        "git_miner.py is the first file introduced (commit 899947e) and feeds downstream analyzers via the architecture.json contract",
+        "Co-changed in every multi-file commit, indicating it is the foundational data source"
       ]
     },
     {
       "name": "Analysis Engine",
+      "confidence": 95,
+      "evidence": [
+        "Commit 1f201f14 introduced five tightly co-changed analyzers: commit_analyzer.py, ownership_analyzer.py, temporal_analyzer.py, dependency_graph.py, heatmap_engine.py",
+        "They share stdlib utilities (collections, os, ast, datetime) and operate on the same intermediate representation produced by git_miner",
+        "All five have identical co-change signatures (touch_frequency=1, co-changed with arch.md/architecture.mmd/architecture.json), indicating they form one logical tier"
+      ]
+    },
+    {
+      "name": "Subsystem & Milestone Detection",
       "confidence": 88,
       "evidence": [
-        "Five analyzer modules discovered in dependency graph: commit_analyzer, ownership_analyzer, temporal_analyzer, dependency_graph, heatmap_engine",
-        "main.py imports all five analyzer modules",
-        "subsystem_detector.py, milestone_finder.py, source_validator.py also part of analysis (referenced in main.py and present in commits)"
+        "subsystem_detector.py (41 LOC) and milestone_finder.py (24 LOC) co-evolved with git_miner.py in the initial scaffold commit (2d1aa50)",
+        "milestone_finder.py uses re to extract milestone keywords from commit messages",
+        "Both produce fields that flow into the final architecture.json"
       ]
     },
     {
-      "name": "LLM Generation",
-      "confidence": 92,
+      "name": "Source Validation",
+      "confidence": 80,
       "evidence": [
-        "llm_generator.py present in final bulk commit (54 LOC)",
-        "Depends on urllib.request/urllib.error indicating external HTTP call to LLM API",
-        "Imported by main.py"
+        "source_validator.py (18 LOC) was added alongside subsystem_detector in the initial scaffold",
+        "Depends on os and gates downstream analysis (gatekeeper pattern between ingestion and analysis)",
+        "Has a dedicated __pycache__ slot, confirming it is a first-class module"
       ]
     },
     {
-      "name": "Visualization",
-      "confidence": 93,
+      "name": "Orchestrator (Hub Module)",
+      "confidence": 95,
       "evidence": [
-        "mermaid_generator.py present in final bulk commit (80 LOC)",
-        "Imports sys, urllib.request, json, os",
-        "Implied purpose by name: emits Mermaid diagrams from architecture.json"
+        "main.py imports 11 sibling modules (git_miner, subsystem_detector, milestone_finder, source_validator, llm_generator, commit_analyzer, ownership_analyzer, temporal_analyzer, dependency_graph, heatmap_engine, mermaid_generator)",
+        "main.py has the highest touch_frequency in the repo (3) and was edited in every multi-file commit",
+        "Acts as the single CLI entry point (imports sys, json, os)"
       ]
     },
     {
-      "name": "Orchestrator / CLI Entry Point",
-      "confidence": 96,
+      "name": "Output / Presentation Layer",
+      "confidence": 90,
       "evidence": [
-        "main.py added in second commit (50 LOC), extended in final commit (+3 LOC)",
-        "Imports 11 internal modules: git_miner, subsystem_detector, milestone_finder, source_validator, llm_generator, commit_analyzer, ownership_analyzer, temporal_analyzer, dependency_graph, heatmap_engine, mermaid_generator",
-        "Imports sys, json, os - typical CLI bootstrap"
+        "llm_generator.py and mermaid_generator.py both depend on urllib.request — the only network-capable modules — to call an external LLM endpoint",
+        "They produce the user-facing artefacts: architecture.json, architecture.mmd, arch.md, timeline.mmd",
+        "Co-changed with architecture.json (output contract) in both phase-2 commits"
       ]
     },
     {
-      "name": "Configuration / Outputs",
-      "confidence": 75,
+      "name": "Build Artifacts (Leakage)",
+      "confidence": 60,
       "evidence": [
-        "requirements.txt added in final commit",
-        "architecture.json produced as output artifact (83 LOC)"
+        "14 __pycache__/*.pyc files were committed across both multi-file commits, indicating that the Python bytecode cache was checked into source control",
+        "They share identical 0/0 insert/delete stats, meaning they were force-added rather than produced by edits"
       ]
     }
   ],
@@ -60,68 +68,91 @@
     "899947e7eb59b7477fa94a4736bef4668b154f76",
     "3f8438b88335d02db4f84ee89f764bc21370b559",
     "3ee13b3939d51a2dc2e2498b157f2ebae6e477ee",
-    "2d1aa505704489e461c074423799a893ce4ee5b0"
+    "2d1aa505704489e461c074423799a893ce4ee5b0",
+    "1f201f14a08aa1a0d11b656f52eefc28b5f56a1e"
   ],
   "milestones": [
     {
       "date": "2026-06-14T03:17:53+05:30",
-      "title": "Initial git_miner module created",
+      "title": "Initial commit — git_miner introduced as data source",
       "evidence": [
-        "Commit 899947e introduces git_miner.py (59 LOC)",
-        "First commit in repository, seeds the data acquisition layer"
+        "Commit 899947e creates git_miner.py (59 LOC) with subprocess+json imports",
+        "Establishes the raw-commit data contract that all downstream modules consume"
       ],
-      "confidence": 90
+      "confidence": 85
     },
     {
       "date": "2026-06-14T03:18:05+05:30",
-      "title": "Main orchestrator introduced",
+      "title": "Main entry point scaffolded",
       "evidence": [
-        "Commit 3f8438b adds main.py (50 LOC) just 12 seconds after git_miner",
-        "Establishes the CLI entry point and central coordination"
+        "Commit 3f8438b creates main.py (50 LOC) importing sys/json/os",
+        "Sets up the orchestration shell that will later wire every analyzer"
       ],
-      "confidence": 88
+      "confidence": 85
     },
     {
       "date": "2026-06-14T03:18:26+05:30",
-      "title": "Milestone analysis capability added",
+      "title": "Milestone detection module added",
       "evidence": [
-        "Commit 3ee13b3 adds milestone_finder.py (24 LOC)",
-        "First analysis-stage component"
+        "Commit 3ee13b3 creates milestone_finder.py (24 LOC) with re-based commit-message scanning",
+        "Touched only once, indicating it was stable from first introduction"
       ],
       "confidence": 80
     },
     {
       "date": "2026-06-14T03:30:17+05:30",
-      "title": "Bulk integration commit - full system assembled",
+      "title": "Full system scaffolded (v0.1 — ingestion + early analyzers + first output)",
       "evidence": [
-        "Commit 2d1aa50 changed 13 files, 280 insertions",
-        "Added: llm_generator.py, mermaid_generator.py, source_validator.py, subsystem_detector.py, architecture.json, requirements.txt",
-        "Updated main.py (+3 LOC) to wire in new components",
-        "Generated __pycache__ artifacts committed (anti-pattern)"
+        "Commit 2d1aa50 adds 13 files including llm_generator.py, mermaid_generator.py, subsystem_detector.py, source_validator.py, requirements.txt, architecture.json",
+        "First appearance of the output contract (architecture.json) and the urllib-based LLM call",
+        "requirements.txt introduced — first external dependency declaration"
+      ],
+      "confidence": 95
+    },
+    {
+      "date": "2026-06-14T03:47:25+05:30",
+      "title": "Analysis tier completed — heatmap, dependency, ownership, temporal analyzers + diagram generators",
+      "evidence": [
+        "Commit 1f201f14 adds commit_analyzer.py, ownership_analyzer.py, temporal_analyzer.py, dependency_graph.py, heatmap_engine.py (22 files, +487/-48)",
+        "First appearance of arch.md, architecture.mmd, timeline.mmd — human-readable documentation artefacts",
+        "main.py grows by 21 LOC, wiring the new analyzers into the orchestrator (refactor: 'fix mmd generator and timeline generator')"
       ],
       "confidence": 95
     }
   ],
   "dependencies": [
-    "Python standard library: subprocess, json, os, sys, re, collections, datetime, ast",
-    "urllib.request / urllib.error (for LLM HTTP API calls in llm_generator.py and mermaid_generator.py)",
-    "requirements.txt (contents: 1 line, external dependency not visible from provided data)"
+    "git_miner.py → subprocess (invokes the git CLI)",
+    "git_miner.py → json (commit payload parsing)",
+    "subsystem_detector.py → os, collections, subprocess",
+    "milestone_finder.py → re (commit-message keyword extraction)",
+    "source_validator.py → os",
+    "commit_analyzer.py → collections",
+    "ownership_analyzer.py → collections",
+    "temporal_analyzer.py → datetime, collections",
+    "dependency_graph.py → os, ast (Python AST parsing for static import analysis)",
+    "llm_generator.py → json, os, urllib.request, urllib.error (HTTP call to an external LLM endpoint)",
+    "mermaid_generator.py → json, os, sys, urllib.request",
+    "main.py → sys, json, os + imports of all 11 in-project analyzers (single hub)",
+    "External runtime: an LLM HTTP service reachable via urllib (declared implicitly through llm_generator/mermaid_generator usage; requirements.txt only has 1 line — likely just 'requests' or a single dep)"
   ],
   "architectural_patterns": [
-    "Layered Architecture (data acquisition -> analysis -> generation/visualization -> orchestration)",
-    "Pipeline / Orchestrator pattern (main.py coordinates sequential modules)",
-    "Modular Monolith (single-repo, single-author, no microservices)",
-    "Hexagonal-ish separation (core analysis decoupled from LLM and visualization adapters)"
+    "Hub-and-Spoke / Orchestrator (main.py is the central coordinator importing every analysis module)",
+    "Layered Pipeline (Ingestion → Validation → Analysis → Output)",
+    "Modular Monolith (single Python package with one process, no IPC)",
+    "Producer–Consumer via Shared JSON Contract (git_miner writes the architecture.json payload that downstream analyzers read; outputs are serialized JSON/Mermaid/Markdown)",
+    "Plugin-style Extensibility (new analyzers — commit_analyzer, ownership_analyzer, temporal_analyzer, dependency_graph, heatmap_engine — added as drop-in modules wired through main.py)"
   ],
   "architectural_smells": [
-    "Knowledge Concentration / Ownership Island - bus_factor=1 and author_concentration=1.0 across every file; entire system depends on a single author (SaptanshuWanjari)",
-    "God Module - main.py is the central hub importing 11 internal modules, creating a high fan-in coupling point",
-    "High Churn Core File - main.py has the highest touch_frequency (2) and only file with non-zero churn_rate (2.0) within 13 minutes",
-    "Commit Burst Anomaly - 4 commits within ~13 minutes on a single day indicates bulk import / scaffolding rather than organic development",
-    "Tracked Build Artifacts - __pycache__/*.pyc files committed to the repository (hygiene smell, bloat, non-determinism)",
-    "Dead/Inconsistent Subsystem - commit_analyzer.py, ownership_analyzer.py, temporal_analyzer.py, dependency_graph.py, heatmap_engine.py appear in main.py's imports and dependency graph but are absent from all commit file lists; they may be missing, planned, or imported but not yet checked in",
-    "Historical Hotspot (early-stage) - main.py is a candidate future hotspot: it is the only file with multiple touches and the only one orchestrating the entire pipeline",
-    "Tight Coupling via Orchestrator - all analysis modules are invoked through main.py only, suggesting no peer-to-peer collaboration and a fragile central control flow"
+    "God Module / Orchestrator Bloat: main.py imports 11 sibling modules and is the highest-churn file (touch_frequency=3, churn_rate=3.0); it concentrates control flow, configuration, and wiring in one place",
+    "Ownership Island / Knowledge Concentration: every file has primary_author=SaptanshuWanjari with author_concentration=1.0 and bus_factor=1 — single-author project, no review diversity",
+    "Commit Burst Anomaly: 5 commits within ~30 minutes on 2026-06-14, including two 13- and 22-file mega-commits — classic 'big-bang' initial drop rather than incremental development, which inflates co-change noise",
+    "Temporal Coupling / Lockstep Evolution: in commit 1f201f14, 8 source files plus arch.md, architecture.mmd, and architecture.json all change together — these modules cannot evolve independently",
+    "High Churn Core File: main.py is the only file touched in 3 of 5 commits and is the only file with deletions (2) — indicates the orchestrator is still in flux while the leaf modules are stable",
+    "Historical Hotspot: architecture.json (the output contract) was modified in 2 of 5 commits with 167 insertions / 40 deletions — schema instability risks breaking every consumer of that contract",
+    "Rapidly Evolving Module: git_miner.py, llm_generator.py, mermaid_generator.py, subsystem_detector.py, architecture.json all show churn_rate=2.0, meaning roughly 100% of their lifetime was spent being edited — typical of under-specified core modules in an early-stage project",
+    "Build Artefact Leakage: 14 __pycache__/*.pyc files are tracked in source control, polluting the dependency graph with 14 spurious 'nodes' and inflating the apparent file count by ~50%",
+    "Dead Subsystem Risk: milestone_finder.py has touch_frequency=1 and churn_rate=0 after introduction — never revisited; in a 5-commit history this is benign, but it is a candidate for abandonment",
+    "Implicit External Coupling: llm_generator.py and mermaid_generator.py call an LLM over urllib with no abstraction layer — the architecture has an undocumented runtime dependency on a remote service, making the system non-deterministic and hard to test"
   ],
-  "confidence": 82
+  "confidence": 88
 }

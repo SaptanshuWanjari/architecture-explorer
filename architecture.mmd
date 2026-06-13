@@ -1,77 +1,52 @@
 flowchart TD
-    Main["Orchestrator / CLI Entry Point<br/>(main.py)<br/>⚠️ God Module / Tight Coupling"]
-    Author["SaptanshuWanjari<br/>⚠️ Knowledge Concentration<br/>bus_factor=1, author_concentration=1.0"]
-    Cache["__pycache__/*.pyc<br/>⚠️ Tracked Build Artifacts"]
+    GitCLI["Git CLI"]:::external
+    LLMSvc["LLM HTTP Service"]:::external
+    Reqs["requirements.txt"]:::config
 
-    subgraph DataLayer["Data Acquisition"]
-        Git["Git Data Acquisition<br/>(git_miner.py)<br/>subprocess + json"]
-    end
+    Hub{{"<b>Orchestrator (Hub)</b><br/>main.py<br/><i>God Module - 11 imports<br/>touch_freq=3 - churn_rate=3.0</i>"}}:::god
 
-    subgraph AnalysisLayer["Analysis Engine"]
-        CommitA["commit_analyzer<br/>⚠️ Missing/Imported but not committed"]
-        OwnA["ownership_analyzer<br/>⚠️ Missing/Imported but not committed"]
-        TempA["temporal_analyzer<br/>⚠️ Missing/Imported but not committed"]
-        DepG["dependency_graph<br/>⚠️ Missing/Imported but not committed"]
-        Heat["heatmap_engine<br/>⚠️ Missing/Imported but not committed"]
-        SubD["subsystem_detector"]
-        Mile["milestone_finder"]
-        SrcV["source_validator"]
-    end
+    Ingest["<b>Data Ingestion Layer</b><br/>git_miner.py<br/>subprocess + json"]:::ingest
+    Validate["<b>Source Validation</b><br/>source_validator.py<br/><i>gatekeeper</i>"]:::validate
+    Detect["<b>Subsystem &amp; Milestone Detection</b><br/>subsystem_detector.py<br/>milestone_finder.py"]:::detect
+    Analyze["<b>Analysis Engine</b><br/>commit_analyzer.py<br/>ownership_analyzer.py<br/>temporal_analyzer.py<br/>dependency_graph.py<br/>heatmap_engine.py"]:::analyze
+    Output["<b>Output / Presentation Layer</b><br/>llm_generator.py<br/>mermaid_generator.py"]:::output
 
-    subgraph GenLayer["Generation & Visualization"]
-        LLM["LLM Generation<br/>(llm_generator.py)<br/>urllib HTTP call"]
-        Viz["Visualization<br/>(mermaid_generator.py)<br/>Emits Mermaid diagrams"]
-    end
+    Contract[("architecture.json<br/><b>Shared JSON Contract</b><br/><i>Historical Hotspot<br/>167+/40- churn</i>")]:::contract
+    Docs["arch.md<br/>architecture.mmd<br/>timeline.mmd"]:::docs
+    PyCache[/"__pycache__/*.pyc<br/><b>Build Artefact Leakage</b><br/>14 files committed"/]:::leak
 
-    subgraph OutLayer["Configuration / Outputs"]
-        Req["requirements.txt"]
-        Arch["architecture.json<br/>(output artifact)"]
-    end
+    GitCLI --> Ingest
+    LLMSvc -.->|"implicit urllib<br/>no abstraction layer"| Output
+    Ingest -->|"writes raw commits"| Contract
 
-    Main --> Git
-    Main --> CommitA
-    Main --> OwnA
-    Main --> TempA
-    Main --> DepG
-    Main --> Heat
-    Main --> SubD
-    Main --> Mile
-    Main --> SrcV
-    Main --> LLM
-    Main --> Viz
-    Main --> Req
-    Main --> Arch
+    Contract --> Validate
+    Validate --> Detect
+    Contract --> Analyze
+    Detect --> Contract
+    Analyze --> Contract
+    Contract --> Output
+    Output --> Docs
 
-    Git -. "commit history / ownership data" .-> Main
-    SubD -. "detected subsystems" .-> Main
-    Mile -. "milestones" .-> Main
-    SrcV -. "validation results" .-> Main
-    CommitA -. "analyzed commits" .-> Main
-    OwnA -. "ownership stats" .-> Main
-    TempA -. "temporal patterns" .-> Main
-    DepG -. "dep graph" .-> Main
-    Heat -. "hotspot heatmap" .-> Main
+    Hub -.->|"orchestrates"| Ingest
+    Hub -.->|"orchestrates"| Validate
+    Hub -.->|"orchestrates"| Detect
+    Hub -.->|"orchestrates"| Analyze
+    Hub -.->|"orchestrates"| Output
 
-    Main -. "architecture context" .-> LLM
-    LLM -. "LLM JSON response" .-> Main
-    Main -. "architecture.json" .-> Viz
-    Viz -. "Mermaid diagram" .-> Arch
+    Reqs -.->|"declares deps"| Output
+    PyCache -.->|"leaked into VCS"| Contract
 
-    Author -. "sole owner of all files" .-> Main
-    Author -. "sole owner" .-> Git
-    Author -. "sole owner" .-> LLM
-    Author -. "sole owner" .-> Viz
-    Author -. "sole owner" .-> SubD
-    Author -. "sole owner" .-> Mile
-    Author -. "sole owner" .-> SrcV
+    Analyze -.->|"temporal coupling<br/>lockstep commit 1f201f14"| Output
+    Ingest -.->|"co-changed in<br/>every multi-file commit"| Analyze
 
-    Main -. "generates build artifacts" .-> Cache
-
-    style Main fill:#ffd6d6,stroke:#c00,stroke-width:2px
-    style CommitA fill:#fff3cd,stroke:#d4a000
-    style OwnA fill:#fff3cd,stroke:#d4a000
-    style TempA fill:#fff3cd,stroke:#d4a000
-    style DepG fill:#fff3cd,stroke:#d4a000
-    style Heat fill:#fff3cd,stroke:#d4a000
-    style Author fill:#f0d6ff,stroke:#8000a0
-    style Cache fill:#ffe0b3,stroke:#a05a00
+    classDef external fill:#e1f5ff,stroke:#0277bd,color:#000
+    classDef config fill:#fff3e0,stroke:#e65100,color:#000
+    classDef god fill:#ffcdd2,stroke:#b71c1c,stroke-width:3px,color:#000
+    classDef ingest fill:#c8e6c9,stroke:#1b5e20,color:#000
+    classDef validate fill:#fff9c4,stroke:#f57f17,color:#000
+    classDef detect fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef analyze fill:#d1c4e9,stroke:#311b92,color:#000
+    classDef output fill:#b3e5fc,stroke:#01579b,color:#000
+    classDef contract fill:#f5f5f5,stroke:#212121,stroke-dasharray:5 5,color:#000
+    classDef docs fill:#fafafa,stroke:#424242,color:#000
+    classDef leak fill:#ffab91,stroke:#bf360c,stroke-dasharray:3 3,color:#000
