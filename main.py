@@ -35,7 +35,7 @@ def main():
     ownership_metrics = analyze_ownership(commits)
     temporal_metrics = analyze_temporal(commits)
     dep_graph = build_dependency_graph(repo_path)
-    heatmap = generate_heatmap(dep_graph, commit_metrics, ownership_metrics, temporal_metrics)
+    heatmap_data = generate_heatmap(dep_graph, commit_metrics, ownership_metrics, temporal_metrics)
     
     print("Detecting subsystems...", file=sys.stderr)
     subsystems_data = detect_subsystems(commits)
@@ -52,7 +52,7 @@ def main():
         "ownership_metrics": ownership_metrics,
         "temporal_metrics": temporal_metrics,
         "dependency_graph": dep_graph,
-        "heatmap": heatmap,
+        "heatmap": heatmap_data["heatmap"],
         "subsystems": subsystems_data,
         "milestones": milestones_data,
         "source_validation": validation_data
@@ -60,13 +60,32 @@ def main():
     
     print("Generating architecture with LLM...", file=sys.stderr)
     try:
-        result_json = generate_architecture(combined_data)
-        with open("architecture.json", "w") as f:
-            f.write(result_json)
-        print("Successfully generated architecture model and saved to architecture.json", file=sys.stderr)
-        print(result_json)
+        llm_output = generate_architecture(combined_data)
+        llm_json = json.loads(llm_output)
     except Exception as e:
         print(f"LLM Error: {e}", file=sys.stderr)
+        llm_json = {
+            "architecture": {},
+            "riskClusters": [],
+            "recommendations": []
+        }
+        
+    final_output = {
+        "architecture": llm_json.get("architecture", {}),
+        "heatmap": heatmap_data.get("heatmap", {}),
+        "hotspots": heatmap_data.get("hotspots", []),
+        "impactPredictions": heatmap_data.get("impactPredictions", []),
+        "riskClusters": llm_json.get("riskClusters", []),
+        "recommendations": llm_json.get("recommendations", [])
+    }
+    
+    try:
+        with open("architecture.json", "w") as f:
+            json.dump(final_output, f, indent=2)
+        print("Successfully generated architecture model and saved to architecture.json", file=sys.stderr)
+        print(json.dumps(final_output, indent=2))
+    except Exception as e:
+        print(f"Output Error: {e}", file=sys.stderr)
 
 if __name__ == "__main__":
     main()

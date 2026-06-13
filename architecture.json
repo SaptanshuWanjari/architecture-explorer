@@ -1,158 +1,554 @@
 {
-  "system": "Git History Architecture Discovery Tool: a Python pipeline that mines a target Git repository, runs commit/ownership/temporal/dependency/heatmap analyses, and emits a structured architecture model (JSON, Mermaid, Markdown) optionally enriched by an LLM.",
-  "subsystems": [
+  "architecture": {},
+  "heatmap": {
+    "timeline.mmd": {
+      "file": "timeline.mmd",
+      "riskScore": 14.6,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "temporal_analyzer.py": {
+      "file": "temporal_analyzer.py",
+      "riskScore": 16.8,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/heatmap_engine.cpython-314.pyc": {
+      "file": "__pycache__/heatmap_engine.cpython-314.pyc",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "milestone_finder.py": {
+      "file": "milestone_finder.py",
+      "riskScore": 16.8,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "main.py": {
+      "file": "main.py",
+      "riskScore": 16.4,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/subsystem_detector.cpython-314.pyc": {
+      "file": "__pycache__/subsystem_detector.cpython-314.pyc",
+      "riskScore": 14.6,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "subsystem_detector.py": {
+      "file": "subsystem_detector.py",
+      "riskScore": 20.1,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/temporal_analyzer.cpython-314.pyc": {
+      "file": "__pycache__/temporal_analyzer.cpython-314.pyc",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/milestone_finder.cpython-314.pyc": {
+      "file": "__pycache__/milestone_finder.cpython-314.pyc",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "requirements.txt": {
+      "file": "requirements.txt",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "git_miner.py": {
+      "file": "git_miner.py",
+      "riskScore": 20.1,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "commit_analyzer.py": {
+      "file": "commit_analyzer.py",
+      "riskScore": 16.8,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "ownership_analyzer.py": {
+      "file": "ownership_analyzer.py",
+      "riskScore": 16.8,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "llm_generator.py": {
+      "file": "llm_generator.py",
+      "riskScore": 20.1,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "mermaid_generator.py": {
+      "file": "mermaid_generator.py",
+      "riskScore": 14.6,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "heatmap_engine.py": {
+      "file": "heatmap_engine.py",
+      "riskScore": 16.8,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture.json": {
+      "file": "architecture.json",
+      "riskScore": 16.4,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture.mmd": {
+      "file": "architecture.mmd",
+      "riskScore": 14.6,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/ownership_analyzer.cpython-314.pyc": {
+      "file": "__pycache__/ownership_analyzer.cpython-314.pyc",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "source_validator.py": {
+      "file": "source_validator.py",
+      "riskScore": 16.8,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/llm_generator.cpython-314.pyc": {
+      "file": "__pycache__/llm_generator.cpython-314.pyc",
+      "riskScore": 16.4,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/commit_analyzer.cpython-314.pyc": {
+      "file": "__pycache__/commit_analyzer.cpython-314.pyc",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/source_validator.cpython-314.pyc": {
+      "file": "__pycache__/source_validator.cpython-314.pyc",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/git_miner.cpython-314.pyc": {
+      "file": "__pycache__/git_miner.cpython-314.pyc",
+      "riskScore": 14.6,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "dependency_graph.py": {
+      "file": "dependency_graph.py",
+      "riskScore": 16.8,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/dependency_graph.cpython-314.pyc": {
+      "file": "__pycache__/dependency_graph.cpython-314.pyc",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "arch.md": {
+      "file": "arch.md",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/main.cpython-314.pyc": {
+      "file": "__pycache__/main.cpython-314.pyc",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    }
+  },
+  "hotspots": [],
+  "impactPredictions": [
     {
-      "name": "Data Ingestion Layer",
-      "confidence": 90,
-      "evidence": [
-        "git_miner.py is the sole producer of raw commit data, depending on subprocess (to invoke git) and json (to load commit objects)",
-        "git_miner.py is the first file introduced (commit 899947e) and feeds downstream analyzers via the architecture.json contract",
-        "Co-changed in every multi-file commit, indicating it is the foundational data source"
-      ]
+      "file": "timeline.mmd",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 14.6
+      }
     },
     {
-      "name": "Analysis Engine",
-      "confidence": 95,
-      "evidence": [
-        "Commit 1f201f14 introduced five tightly co-changed analyzers: commit_analyzer.py, ownership_analyzer.py, temporal_analyzer.py, dependency_graph.py, heatmap_engine.py",
-        "They share stdlib utilities (collections, os, ast, datetime) and operate on the same intermediate representation produced by git_miner",
-        "All five have identical co-change signatures (touch_frequency=1, co-changed with arch.md/architecture.mmd/architecture.json), indicating they form one logical tier"
-      ]
+      "file": "temporal_analyzer.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 16.8
+      }
     },
     {
-      "name": "Subsystem & Milestone Detection",
-      "confidence": 88,
-      "evidence": [
-        "subsystem_detector.py (41 LOC) and milestone_finder.py (24 LOC) co-evolved with git_miner.py in the initial scaffold commit (2d1aa50)",
-        "milestone_finder.py uses re to extract milestone keywords from commit messages",
-        "Both produce fields that flow into the final architecture.json"
-      ]
+      "file": "__pycache__/heatmap_engine.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
     },
     {
-      "name": "Source Validation",
-      "confidence": 80,
-      "evidence": [
-        "source_validator.py (18 LOC) was added alongside subsystem_detector in the initial scaffold",
-        "Depends on os and gates downstream analysis (gatekeeper pattern between ingestion and analysis)",
-        "Has a dedicated __pycache__ slot, confirming it is a first-class module"
-      ]
+      "file": "milestone_finder.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 16.8
+      }
     },
     {
-      "name": "Orchestrator (Hub Module)",
-      "confidence": 95,
-      "evidence": [
-        "main.py imports 11 sibling modules (git_miner, subsystem_detector, milestone_finder, source_validator, llm_generator, commit_analyzer, ownership_analyzer, temporal_analyzer, dependency_graph, heatmap_engine, mermaid_generator)",
-        "main.py has the highest touch_frequency in the repo (3) and was edited in every multi-file commit",
-        "Acts as the single CLI entry point (imports sys, json, os)"
-      ]
+      "file": "main.py",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 16.4
+      }
     },
     {
-      "name": "Output / Presentation Layer",
-      "confidence": 90,
-      "evidence": [
-        "llm_generator.py and mermaid_generator.py both depend on urllib.request — the only network-capable modules — to call an external LLM endpoint",
-        "They produce the user-facing artefacts: architecture.json, architecture.mmd, arch.md, timeline.mmd",
-        "Co-changed with architecture.json (output contract) in both phase-2 commits"
-      ]
+      "file": "__pycache__/subsystem_detector.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 14.6
+      }
     },
     {
-      "name": "Build Artifacts (Leakage)",
-      "confidence": 60,
-      "evidence": [
-        "14 __pycache__/*.pyc files were committed across both multi-file commits, indicating that the Python bytecode cache was checked into source control",
-        "They share identical 0/0 insert/delete stats, meaning they were force-added rather than produced by edits"
-      ]
+      "file": "subsystem_detector.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 20.1
+      }
+    },
+    {
+      "file": "__pycache__/temporal_analyzer.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "__pycache__/milestone_finder.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "requirements.txt",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "git_miner.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 20.1
+      }
+    },
+    {
+      "file": "commit_analyzer.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 16.8
+      }
+    },
+    {
+      "file": "ownership_analyzer.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 16.8
+      }
+    },
+    {
+      "file": "llm_generator.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 20.1
+      }
+    },
+    {
+      "file": "mermaid_generator.py",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 14.6
+      }
+    },
+    {
+      "file": "heatmap_engine.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 16.8
+      }
+    },
+    {
+      "file": "architecture.json",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 16.4
+      }
+    },
+    {
+      "file": "architecture.mmd",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 14.6
+      }
+    },
+    {
+      "file": "__pycache__/ownership_analyzer.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "source_validator.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 16.8
+      }
+    },
+    {
+      "file": "__pycache__/llm_generator.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 16.4
+      }
+    },
+    {
+      "file": "__pycache__/commit_analyzer.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "__pycache__/source_validator.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "__pycache__/git_miner.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 14.6
+      }
+    },
+    {
+      "file": "dependency_graph.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 16.8
+      }
+    },
+    {
+      "file": "__pycache__/dependency_graph.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "arch.md",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "__pycache__/main.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
     }
   ],
-  "timeline": [
-    "899947e7eb59b7477fa94a4736bef4668b154f76",
-    "3f8438b88335d02db4f84ee89f764bc21370b559",
-    "3ee13b3939d51a2dc2e2498b157f2ebae6e477ee",
-    "2d1aa505704489e461c074423799a893ce4ee5b0",
-    "1f201f14a08aa1a0d11b656f52eefc28b5f56a1e"
-  ],
-  "milestones": [
-    {
-      "date": "2026-06-14T03:17:53+05:30",
-      "title": "Initial commit — git_miner introduced as data source",
-      "evidence": [
-        "Commit 899947e creates git_miner.py (59 LOC) with subprocess+json imports",
-        "Establishes the raw-commit data contract that all downstream modules consume"
-      ],
-      "confidence": 85
-    },
-    {
-      "date": "2026-06-14T03:18:05+05:30",
-      "title": "Main entry point scaffolded",
-      "evidence": [
-        "Commit 3f8438b creates main.py (50 LOC) importing sys/json/os",
-        "Sets up the orchestration shell that will later wire every analyzer"
-      ],
-      "confidence": 85
-    },
-    {
-      "date": "2026-06-14T03:18:26+05:30",
-      "title": "Milestone detection module added",
-      "evidence": [
-        "Commit 3ee13b3 creates milestone_finder.py (24 LOC) with re-based commit-message scanning",
-        "Touched only once, indicating it was stable from first introduction"
-      ],
-      "confidence": 80
-    },
-    {
-      "date": "2026-06-14T03:30:17+05:30",
-      "title": "Full system scaffolded (v0.1 — ingestion + early analyzers + first output)",
-      "evidence": [
-        "Commit 2d1aa50 adds 13 files including llm_generator.py, mermaid_generator.py, subsystem_detector.py, source_validator.py, requirements.txt, architecture.json",
-        "First appearance of the output contract (architecture.json) and the urllib-based LLM call",
-        "requirements.txt introduced — first external dependency declaration"
-      ],
-      "confidence": 95
-    },
-    {
-      "date": "2026-06-14T03:47:25+05:30",
-      "title": "Analysis tier completed — heatmap, dependency, ownership, temporal analyzers + diagram generators",
-      "evidence": [
-        "Commit 1f201f14 adds commit_analyzer.py, ownership_analyzer.py, temporal_analyzer.py, dependency_graph.py, heatmap_engine.py (22 files, +487/-48)",
-        "First appearance of arch.md, architecture.mmd, timeline.mmd — human-readable documentation artefacts",
-        "main.py grows by 21 LOC, wiring the new analyzers into the orchestrator (refactor: 'fix mmd generator and timeline generator')"
-      ],
-      "confidence": 95
-    }
-  ],
-  "dependencies": [
-    "git_miner.py → subprocess (invokes the git CLI)",
-    "git_miner.py → json (commit payload parsing)",
-    "subsystem_detector.py → os, collections, subprocess",
-    "milestone_finder.py → re (commit-message keyword extraction)",
-    "source_validator.py → os",
-    "commit_analyzer.py → collections",
-    "ownership_analyzer.py → collections",
-    "temporal_analyzer.py → datetime, collections",
-    "dependency_graph.py → os, ast (Python AST parsing for static import analysis)",
-    "llm_generator.py → json, os, urllib.request, urllib.error (HTTP call to an external LLM endpoint)",
-    "mermaid_generator.py → json, os, sys, urllib.request",
-    "main.py → sys, json, os + imports of all 11 in-project analyzers (single hub)",
-    "External runtime: an LLM HTTP service reachable via urllib (declared implicitly through llm_generator/mermaid_generator usage; requirements.txt only has 1 line — likely just 'requests' or a single dep)"
-  ],
-  "architectural_patterns": [
-    "Hub-and-Spoke / Orchestrator (main.py is the central coordinator importing every analysis module)",
-    "Layered Pipeline (Ingestion → Validation → Analysis → Output)",
-    "Modular Monolith (single Python package with one process, no IPC)",
-    "Producer–Consumer via Shared JSON Contract (git_miner writes the architecture.json payload that downstream analyzers read; outputs are serialized JSON/Mermaid/Markdown)",
-    "Plugin-style Extensibility (new analyzers — commit_analyzer, ownership_analyzer, temporal_analyzer, dependency_graph, heatmap_engine — added as drop-in modules wired through main.py)"
-  ],
-  "architectural_smells": [
-    "God Module / Orchestrator Bloat: main.py imports 11 sibling modules and is the highest-churn file (touch_frequency=3, churn_rate=3.0); it concentrates control flow, configuration, and wiring in one place",
-    "Ownership Island / Knowledge Concentration: every file has primary_author=SaptanshuWanjari with author_concentration=1.0 and bus_factor=1 — single-author project, no review diversity",
-    "Commit Burst Anomaly: 5 commits within ~30 minutes on 2026-06-14, including two 13- and 22-file mega-commits — classic 'big-bang' initial drop rather than incremental development, which inflates co-change noise",
-    "Temporal Coupling / Lockstep Evolution: in commit 1f201f14, 8 source files plus arch.md, architecture.mmd, and architecture.json all change together — these modules cannot evolve independently",
-    "High Churn Core File: main.py is the only file touched in 3 of 5 commits and is the only file with deletions (2) — indicates the orchestrator is still in flux while the leaf modules are stable",
-    "Historical Hotspot: architecture.json (the output contract) was modified in 2 of 5 commits with 167 insertions / 40 deletions — schema instability risks breaking every consumer of that contract",
-    "Rapidly Evolving Module: git_miner.py, llm_generator.py, mermaid_generator.py, subsystem_detector.py, architecture.json all show churn_rate=2.0, meaning roughly 100% of their lifetime was spent being edited — typical of under-specified core modules in an early-stage project",
-    "Build Artefact Leakage: 14 __pycache__/*.pyc files are tracked in source control, polluting the dependency graph with 14 spurious 'nodes' and inflating the apparent file count by ~50%",
-    "Dead Subsystem Risk: milestone_finder.py has touch_frequency=1 and churn_rate=0 after introduction — never revisited; in a 5-commit history this is benign, but it is a candidate for abandonment",
-    "Implicit External Coupling: llm_generator.py and mermaid_generator.py call an LLM over urllib with no abstraction layer — the architecture has an undocumented runtime dependency on a remote service, making the system non-deterministic and hard to test"
-  ],
-  "confidence": 88
+  "riskClusters": [],
+  "recommendations": []
 }
