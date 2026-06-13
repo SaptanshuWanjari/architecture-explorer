@@ -3,10 +3,10 @@ import * as path from 'path';
 import * as fs from 'fs';
 
 export function activate(context: vscode.ExtensionContext) {
-  const provider = new ArchitectureExplorerProvider(context.extensionUri);
-
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider(ArchitectureExplorerProvider.viewType, provider)
+    vscode.commands.registerCommand('architecture-explorer.showGraph', () => {
+      ArchitectureExplorerPanel.createOrShow(context.extensionUri);
+    })
   );
 
   // File Decoration Provider for Risk Indicators
@@ -16,27 +16,43 @@ export function activate(context: vscode.ExtensionContext) {
   );
 }
 
-class ArchitectureExplorerProvider implements vscode.WebviewViewProvider {
+class ArchitectureExplorerPanel {
+  public static currentPanel: ArchitectureExplorerPanel | undefined;
   public static readonly viewType = 'architecture-explorer';
-  private _view?: vscode.WebviewView;
+  private readonly _panel: vscode.WebviewPanel;
+  private readonly _extensionUri: vscode.Uri;
+  private _disposables: vscode.Disposable[] = [];
 
-  constructor(private readonly _extensionUri: vscode.Uri) {}
+  public static createOrShow(extensionUri: vscode.Uri) {
+    const column = vscode.window.activeTextEditor ? vscode.window.activeTextEditor.viewColumn : undefined;
 
-  public resolveWebviewView(
-    webviewView: vscode.WebviewView,
-    context: vscode.WebviewViewResolveContext,
-    _token: vscode.CancellationToken,
-  ) {
-    this._view = webviewView;
+    if (ArchitectureExplorerPanel.currentPanel) {
+      ArchitectureExplorerPanel.currentPanel._panel.reveal(column);
+      return;
+    }
 
-    webviewView.webview.options = {
-      enableScripts: true,
-      localResourceRoots: [this._extensionUri]
-    };
+    const panel = vscode.window.createWebviewPanel(
+      ArchitectureExplorerPanel.viewType,
+      'Architecture Explorer',
+      column || vscode.ViewColumn.One,
+      {
+        enableScripts: true,
+        localResourceRoots: [extensionUri]
+      }
+    );
 
-    webviewView.webview.html = this._getHtmlForWebview(webviewView.webview);
+    ArchitectureExplorerPanel.currentPanel = new ArchitectureExplorerPanel(panel, extensionUri);
+  }
 
-    webviewView.webview.onDidReceiveMessage(data => {
+  private constructor(panel: vscode.WebviewPanel, extensionUri: vscode.Uri) {
+    this._panel = panel;
+    this._extensionUri = extensionUri;
+
+    this._panel.webview.html = this._getHtmlForWebview(this._panel.webview);
+
+    this._panel.onDidDispose(() => this.dispose(), null, this._disposables);
+
+    this._panel.webview.onDidReceiveMessage(data => {
       switch (data.type) {
         case 'openFile':
           {
@@ -56,33 +72,52 @@ class ArchitectureExplorerProvider implements vscode.WebviewViewProvider {
           }
           break;
       }
-    });
-    
-    // Send data initially
+    }, null, this._disposables);
+
     this._sendArchitectureData();
 
-    // Setup active editor listener
     vscode.window.onDidChangeActiveTextEditor(editor => {
-        if (editor && this._view) {
+        if (editor && this._panel) {
             const fileName = path.basename(editor.document.fileName);
-            this._view.webview.postMessage({ type: 'activeFileChanged', file: fileName });
+            this._panel.webview.postMessage({ type: 'activeFileChanged', file: fileName });
         }
-    });
+    }, null, this._disposables);
+  }
+
+  public dispose() {
+    ArchitectureExplorerPanel.currentPanel = undefined;
+    this._panel.dispose();
+    while (this._disposables.length) {
+      const x = this._disposables.pop();
+      if (x) {
+        x.dispose();
+      }
+    }
   }
 
   private _sendArchitectureData() {
-    if (!this._view) { return; }
     const workspaceFolders = vscode.workspace.workspaceFolders;
     if (workspaceFolders) {
-        const jsonPath = path.join(workspaceFolders[0].uri.fsPath, 'architecture.json');
+        const workspacePath = workspaceFolders[0].uri.fsPath;
+        const jsonPath = path.join(workspacePath, 'architecture.json');
+        const mmdPath = path.join(workspacePath, 'architecture.mmd');
         if (fs.existsSync(jsonPath)) {
-            const data = fs.readFileSync(jsonPath, 'utf8');
-            try {
-                const parsed = JSON.parse(data);
-                this._view.webview.postMessage({ type: 'architectureData', data: parsed });
-            } catch (e) {
-                console.error("Failed to parse architecture.json", e);
-            }
+            const { exec } = require('child_process');
+            exec('python mermaid_generator.py architecture.json', { cwd: workspacePath }, (error: any) => {
+                if (error) {
+                    console.error(`Error running mermaid_generator: ${error.message}`);
+                }
+                const data = fs.readFileSync(jsonPath, 'utf8');
+                try {
+                    const parsed = JSON.parse(data);
+                    if (fs.existsSync(mmdPath)) {
+                        parsed.mmd = fs.readFileSync(mmdPath, 'utf8');
+                    }
+                    this._panel.webview.postMessage({ type: 'architectureData', data: parsed });
+                } catch (e) {
+                    console.error("Failed to parse architecture.json", e);
+                }
+            });
         }
     }
   }

@@ -10,29 +10,17 @@
     "Other"
   ],
   "activationEvents": [
-    "onView:architecture-explorer"
+    "onCommand:architecture-explorer.showGraph"
   ],
   "main": "./out/extension.js",
   "contributes": {
-    "viewsContainers": {
-      "activitybar": [
-        {
-          "id": "architecture-explorer-container",
-          "title": "Architecture Explorer",
-          "icon": "resources/icon.svg"
-        }
-      ]
-    },
-    "views": {
-      "architecture-explorer-container": [
-        {
-          "type": "webview",
-          "id": "architecture-explorer",
-          "name": "Explorer",
-          "icon": "resources/icon.svg"
-        }
-      ]
-    }
+    "commands": [
+      {
+        "command": "architecture-explorer.showGraph",
+        "title": "Architecture Explorer: Show Graph",
+        "icon": "resources/icon.svg"
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

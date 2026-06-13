@@ -1,176 +1,81 @@
-import React, { useMemo, useCallback } from 'react';
-import ReactFlow, { 
-  Background, 
-  Controls, 
-  MiniMap, 
-  Node, 
-  Edge,
-  useNodesState,
-  useEdgesState,
-  MarkerType,
-  Handle,
-  Position
-} from 'reactflow';
-import 'reactflow/dist/style.css';
-import dagre from 'dagre';
+import React, { useEffect, useRef, useMemo } from 'react';
+import mermaid from 'mermaid';
 import { useStore } from '../store';
-import { openFile } from '../vscode';
-
-const dagreGraph = new dagre.graphlib.Graph();
-dagreGraph.setDefaultEdgeLabel(() => ({}));
-
-const getLayoutedElements = (nodes: Node[], edges: Edge[], direction = 'TB') => {
-  const isHorizontal = direction === 'LR';
-  dagreGraph.setGraph({ rankdir: direction });
-
-  nodes.forEach((node) => {
-    dagreGraph.setNode(node.id, { width: 220, height: 80 });
-  });
-
-  edges.forEach((edge) => {
-    dagreGraph.setEdge(edge.source, edge.target);
-  });
-
-  dagre.layout(dagreGraph);
-
-  nodes.forEach((node) => {
-    const nodeWithPosition = dagreGraph.node(node.id);
-    node.targetPosition = isHorizontal ? Position.Left : Position.Top;
-    node.sourcePosition = isHorizontal ? Position.Right : Position.Bottom;
-
-    node.position = {
-      x: nodeWithPosition.x - 220 / 2,
-      y: nodeWithPosition.y - 80 / 2,
-    };
-    return node;
-  });
-
-  return { nodes, edges };
-};
-
-const CustomNode = ({ data, selected }: any) => {
-  return (
-    <div className={`px-4 py-3 rounded-lg shadow-md border-2 transition-all min-w-[200px] flex flex-col items-center justify-center ${selected ? 'border-white scale-105' : 'border-gray-800'} ${data.bgClass} text-white`}>
-      <Handle type="target" position={Position.Top} className="w-2 h-2 bg-gray-400" />
-      <div className="font-bold text-sm text-center mb-1 break-all">{data.label}</div>
-      <div className="text-xs font-mono bg-black/20 px-2 py-0.5 rounded">Risk: {data.score}</div>
-      <Handle type="source" position={Position.Bottom} className="w-2 h-2 bg-gray-400" />
-    </div>
-  );
-};
-
-const nodeTypes = {
-  custom: CustomNode,
-};
+import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 
 const Graph: React.FC = () => {
   const data = useStore(state => state.data);
-  const selectedNodeId = useStore(state => state.selectedNodeId);
-  const setSelectedNodeId = useStore(state => state.setSelectedNodeId);
+  const graphRef = useRef<HTMLDivElement>(null);
 
-  const { initialNodes, initialEdges } = useMemo(() => {
-    if (!data) return { initialNodes: [], initialEdges: [] };
-
-    const nodes: Node[] = [];
-    const edges: Edge[] = [];
+  const graphString = useMemo(() => {
+    if (data?.mmd) return data.mmd;
+    if (!data || !data.heatmap) return '';
+    let str = 'graph TD\n';
     
-    const files = Object.keys(data.heatmap || {});
-    
-    files.forEach((file) => {
+    const files = Object.keys(data.heatmap);
+    files.forEach(file => {
       const score = data.heatmap[file]?.riskScore || 0;
+      const label = file.split('/').pop() || file;
+      const id = file.replace(/[^a-zA-Z0-9]/g, '_');
+      str += `  ${id}["${label}<br/>Risk: ${score}"]\n`;
       
-      let bgClass = 'bg-green-600';
-      if (score > 80) bgClass = 'bg-red-600';
-      else if (score > 60) bgClass = 'bg-orange-600';
-      else if (score > 30) bgClass = 'bg-yellow-600';
-
-      nodes.push({
-        id: file,
-        type: 'custom',
-        position: { x: 0, y: 0 },
-        data: { 
-          label: file.split('/').pop(),
-          score,
-          bgClass
-        }
-      });
+      let color = '#16a34a'; // green
+      if (score > 80) color = '#dc2626'; // red
+      else if (score > 60) color = '#ea580c'; // orange
+      else if (score > 30) color = '#ca8a04'; // yellow
+      
+      str += `  style ${id} fill:${color},color:#fff,stroke:#fff,stroke-width:2px\n`;
     });
 
     if (data.impactPredictions) {
       data.impactPredictions.forEach((pred: any) => {
         if (pred.impact?.directFiles) {
+          const sourceId = pred.file.replace(/[^a-zA-Z0-9]/g, '_');
           pred.impact.directFiles.forEach((target: string) => {
             if (files.includes(target)) {
-              edges.push({
-                id: `${pred.file}-${target}`,
-                source: pred.file,
-                target: target,
-                animated: true,
-                style: { stroke: '#888', strokeWidth: 2 },
-                markerEnd: { type: MarkerType.ArrowClosed, color: '#888' }
-              });
+              const targetId = target.replace(/[^a-zA-Z0-9]/g, '_');
+              str += `  ${sourceId} --> ${targetId}\n`;
             }
           });
         }
       });
     }
 
-    const layouted = getLayoutedElements(nodes, edges, 'TB');
-    return { initialNodes: layouted.nodes, initialEdges: layouted.edges };
+    return str;
   }, [data]);
 
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  useEffect(() => {
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'dark',
+      securityLevel: 'loose',
+    });
+  }, []);
 
-  React.useEffect(() => {
-    setNodes(initialNodes.map(node => ({
-      ...node,
-      data: { ...node.data, selected: node.id === selectedNodeId },
-      selected: node.id === selectedNodeId
-    })));
-    
-    setEdges(initialEdges.map(edge => {
-      const isConnected = edge.source === selectedNodeId || edge.target === selectedNodeId;
-      return {
-        ...edge,
-        style: {
-          stroke: isConnected ? '#ef4444' : '#555',
-          strokeWidth: isConnected ? 3 : 2
-        },
-        markerEnd: { 
-          type: MarkerType.ArrowClosed, 
-          color: isConnected ? '#ef4444' : '#555' 
+  useEffect(() => {
+    if (graphRef.current && graphString) {
+      graphRef.current.innerHTML = '';
+      mermaid.render('mermaid-graph', graphString).then((result) => {
+        if (graphRef.current) {
+          graphRef.current.innerHTML = result.svg;
         }
-      };
-    }));
-  }, [initialNodes, initialEdges, selectedNodeId, setNodes, setEdges]);
-
-  const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
-    setSelectedNodeId(node.id);
-    openFile(node.id);
-  }, [setSelectedNodeId]);
-
-  const onPaneClick = useCallback(() => {
-    setSelectedNodeId(null);
-  }, [setSelectedNodeId]);
+      }).catch(err => {
+        console.error('Mermaid render error', err);
+      });
+    }
+  }, [graphString]);
 
   return (
-    <div className="w-full h-full bg-[#1e1e1e]">
-      <ReactFlow 
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onNodeClick={onNodeClick}
-        onPaneClick={onPaneClick}
-        fitView
-        minZoom={0.1}
-      >
-        <Background color="#333" gap={16} />
-        <Controls />
-        <MiniMap nodeStrokeColor="#000" nodeColor="#333" maskColor="rgba(0,0,0,0.5)" />
-      </ReactFlow>
+    <div className="w-full h-full bg-[#1e1e1e] flex items-center justify-center overflow-hidden">
+      {graphString ? (
+        <TransformWrapper initialScale={1} minScale={0.1} maxScale={10} centerOnInit={true}>
+          <TransformComponent wrapperStyle={{ width: "100%", height: "100%" }}>
+            <div ref={graphRef} className="mermaid" />
+          </TransformComponent>
+        </TransformWrapper>
+      ) : (
+        <div className="text-gray-500">No architecture data available.</div>
+      )}
     </div>
   );
 };

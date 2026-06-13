@@ -10,12 +10,12 @@
   },
   "dependencies": {
     "clsx": "^2.1.1",
-    "dagre": "^0.8.5",
     "framer-motion": "^10.18.0",
     "lucide-react": "^0.279.0",
+    "mermaid": "^11.15.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "reactflow": "^11.11.4",
+    "react-zoom-pan-pinch": "^4.0.3",
     "tailwind-merge": "^1.14.0",
     "zustand": "^4.5.7"
   },
