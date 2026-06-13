@@ -14,7 +14,8 @@ def detect_subsystems(commits: list[dict]) -> dict:
     dirs = defaultdict(int)
     for c in commits:
         for f in c["files"]:
-            parts = f.split('/')
+            fname = f["name"]
+            parts = fname.split('/')
             if len(parts) > 1:
                 if parts[0] == "src" and len(parts) > 2:
                     d = f"{parts[0]}/{parts[1]}"

@@ -10,7 +10,9 @@ def generate_architecture(prompt_data: dict) -> str:
     Your goal is to reconstruct the historical evolution of a software system from Git history.
     DO NOT generate Mermaid, C4 diagrams, or React Flow nodes.
     
-    You must output ONLY valid JSON. Populate all fields with the actual discovered data from the provided input. Do not output empty strings or default values. If no data exists for a field, provide your best reasoned inference or leave it empty, but you MUST populate system, subsystems, milestones, and timeline based on the input data.
+    You must output ONLY valid JSON. Populate all fields with the actual discovered data from the provided input. 
+    Use the new Heatmap, Dependency, and Temporal metrics to deeply analyze architectural smells.
+    Detect smells like: High Churn Core File, Temporal Coupling, Ownership Island, God Module, Dead Subsystem, Rapidly Evolving Module, Abandoned Critical Module, Commit Burst Anomaly, Knowledge Concentration, Historical Hotspot.
     
     JSON Schema to follow:
     {
@@ -20,7 +22,7 @@ def generate_architecture(prompt_data: dict) -> str:
       "milestones": [{"date": "ISO date", "title": "Milestone title", "evidence": ["evidence 1"], "confidence": 90}],
       "dependencies": ["dependency 1"],
       "architectural_patterns": ["Layered", "MVC"],
-      "architectural_smells": ["God module"],
+      "architectural_smells": ["High Churn Core File", "Ownership Island"],
       "confidence": 85
     }
     """
@@ -49,6 +51,17 @@ def generate_architecture(prompt_data: dict) -> str:
     try:
         with urllib.request.urlopen(req) as response:
             result = json.loads(response.read().decode("utf-8"))
-            return result["message"]["content"]
+            content = result["message"]["content"]
+            
+            # Clean potential markdown formatting
+            content = content.strip()
+            if content.startswith("```json"):
+                content = content[7:]
+            if content.startswith("```"):
+                content = content[3:]
+            if content.endswith("```"):
+                content = content[:-3]
+                
+            return content.strip()
     except Exception as e:
         raise Exception(f"Ollama API Error: {e}")

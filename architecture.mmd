@@ -1,0 +1,77 @@
+flowchart TD
+    Main["Orchestrator / CLI Entry Point<br/>(main.py)<br/>⚠️ God Module / Tight Coupling"]
+    Author["SaptanshuWanjari<br/>⚠️ Knowledge Concentration<br/>bus_factor=1, author_concentration=1.0"]
+    Cache["__pycache__/*.pyc<br/>⚠️ Tracked Build Artifacts"]
+
+    subgraph DataLayer["Data Acquisition"]
+        Git["Git Data Acquisition<br/>(git_miner.py)<br/>subprocess + json"]
+    end
+
+    subgraph AnalysisLayer["Analysis Engine"]
+        CommitA["commit_analyzer<br/>⚠️ Missing/Imported but not committed"]
+        OwnA["ownership_analyzer<br/>⚠️ Missing/Imported but not committed"]
+        TempA["temporal_analyzer<br/>⚠️ Missing/Imported but not committed"]
+        DepG["dependency_graph<br/>⚠️ Missing/Imported but not committed"]
+        Heat["heatmap_engine<br/>⚠️ Missing/Imported but not committed"]
+        SubD["subsystem_detector"]
+        Mile["milestone_finder"]
+        SrcV["source_validator"]
+    end
+
+    subgraph GenLayer["Generation & Visualization"]
+        LLM["LLM Generation<br/>(llm_generator.py)<br/>urllib HTTP call"]
+        Viz["Visualization<br/>(mermaid_generator.py)<br/>Emits Mermaid diagrams"]
+    end
+
+    subgraph OutLayer["Configuration / Outputs"]
+        Req["requirements.txt"]
+        Arch["architecture.json<br/>(output artifact)"]
+    end
+
+    Main --> Git
+    Main --> CommitA
+    Main --> OwnA
+    Main --> TempA
+    Main --> DepG
+    Main --> Heat
+    Main --> SubD
+    Main --> Mile
+    Main --> SrcV
+    Main --> LLM
+    Main --> Viz
+    Main --> Req
+    Main --> Arch
+
+    Git -. "commit history / ownership data" .-> Main
+    SubD -. "detected subsystems" .-> Main
+    Mile -. "milestones" .-> Main
+    SrcV -. "validation results" .-> Main
+    CommitA -. "analyzed commits" .-> Main
+    OwnA -. "ownership stats" .-> Main
+    TempA -. "temporal patterns" .-> Main
+    DepG -. "dep graph" .-> Main
+    Heat -. "hotspot heatmap" .-> Main
+
+    Main -. "architecture context" .-> LLM
+    LLM -. "LLM JSON response" .-> Main
+    Main -. "architecture.json" .-> Viz
+    Viz -. "Mermaid diagram" .-> Arch
+
+    Author -. "sole owner of all files" .-> Main
+    Author -. "sole owner" .-> Git
+    Author -. "sole owner" .-> LLM
+    Author -. "sole owner" .-> Viz
+    Author -. "sole owner" .-> SubD
+    Author -. "sole owner" .-> Mile
+    Author -. "sole owner" .-> SrcV
+
+    Main -. "generates build artifacts" .-> Cache
+
+    style Main fill:#ffd6d6,stroke:#c00,stroke-width:2px
+    style CommitA fill:#fff3cd,stroke:#d4a000
+    style OwnA fill:#fff3cd,stroke:#d4a000
+    style TempA fill:#fff3cd,stroke:#d4a000
+    style DepG fill:#fff3cd,stroke:#d4a000
+    style Heat fill:#fff3cd,stroke:#d4a000
+    style Author fill:#f0d6ff,stroke:#8000a0
+    style Cache fill:#ffe0b3,stroke:#a05a00

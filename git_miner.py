@@ -49,7 +49,11 @@ def mine_repository() -> dict:
                         c["stats"]["insertions"] += ins_val
                         c["stats"]["deletions"] += del_val
                         c["stats"]["files_changed"] += 1
-                        c["files"].append(fname)
+                        c["files"].append({
+                            "name": fname,
+                            "insertions": ins_val,
+                            "deletions": del_val
+                        })
                     except ValueError:
                         pass
     

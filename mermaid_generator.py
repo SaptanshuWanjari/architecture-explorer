@@ -17,6 +17,7 @@ def generate_mermaid(architecture_data: dict, diagram_type: str) -> str:
         You are a Mermaid JS generator.
         Generate a `timeline` Mermaid diagram representing the chronological milestones of the system.
         Use the milestones array from the provided data.
+        CRITICAL RULE: DO NOT use colons (":") inside the time strings or event descriptions. Colons break Mermaid timeline syntax. Replace any colons in times or text with dashes ("-").
         OUTPUT ONLY THE MERMAID CODE. NO MARKDOWN FORMATTING (do not wrap in ```mermaid).
         """
 
@@ -57,8 +58,18 @@ def main():
 
     json_path = sys.argv[1]
     with open(json_path, "r") as f:
+        content = f.read().strip()
+        # Clean potential markdown formatting
+        if content.startswith("```json"):
+            content = content[7:]
+        if content.startswith("```"):
+            content = content[3:]
+        if content.endswith("```"):
+            content = content[:-3]
+        content = content.strip()
+        
         try:
-            arch_data = json.load(f)
+            arch_data = json.loads(content)
         except json.JSONDecodeError:
             print("Error: Input file must be valid JSON.")
             sys.exit(1)
