@@ -42,6 +42,9 @@ def main():
     print("Generating architecture with LLM...", file=sys.stderr)
     try:
         result_json = generate_architecture(combined_data)
+        with open("architecture.json", "w") as f:
+            f.write(result_json)
+        print("Successfully generated architecture model and saved to architecture.json", file=sys.stderr)
         print(result_json)
     except Exception as e:
         print(f"LLM Error: {e}", file=sys.stderr)
