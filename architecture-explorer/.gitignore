@@ -1,0 +1,10 @@
+node_modules/
+out/
+dist/
+build/
+.vscode-test/
+*.vsix
+.DS_Store
+webview-ui/node_modules/
+webview-ui/build/
+webview-ui/dist/
