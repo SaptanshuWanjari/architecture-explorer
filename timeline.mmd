@@ -1,7 +1,26 @@
 timeline
-    title Git History Architecture Discovery Tool - Development Milestones
-    2026-06-14 03-17-53 : Initial commit - git_miner introduced as data source
-    2026-06-14 03-18-05 : Main entry point scaffolded
-    2026-06-14 03-18-26 : Milestone detection module added
-    2026-06-14 03-30-17 : Full system scaffolded (v0.1) - ingestion + early analyzers + first output
-    2026-06-14 03-47-25 : Analysis tier completed - heatmap, dependency, ownership, temporal analyzers + diagram generators
+    title System Architecture Evolution
+    Python Pipeline Foundation
+        Initial Python tool orchestrated by main.py
+        Git ingestion via git_miner - subprocess plus json
+        Modular single-responsibility analyzers introduced
+        Output generators - mermaid and llm generators
+        Derived artifacts - architecture.json and architecture.mmd
+    Refactor and Consolidation
+        Commit 1f201f1 - refactor of mmd and timeline generators
+        Mega-commit touching 10 Python modules together
+    Heatmap Capability Added
+        Commit with feat heatmap generation message
+        heatmap_engine.py added with 130 insertions and 42 deletions
+    VSCode Extension Sidecar
+        Commit 397a908 - architecture-explorer directory spawned
+        3849 insertions across 27 files introduced wholesale
+        Extension host in TypeScript with webview-ui subtree
+    Webview SPA Migration
+        Commit 65e3678 - use webview instead of side panel
+        Migration to mermaid for better rendering
+        React components - Graph, Hotspots, Insights, RiskSummary
+        Graph.tsx became the heaviest churn node with 230 insertions and 147 deletions
+    Documentation as Artifact
+        arch.md, architecture.json, architecture.mmd, timeline.mmd committed alongside source
+        architecture.json became highest-churn derived output

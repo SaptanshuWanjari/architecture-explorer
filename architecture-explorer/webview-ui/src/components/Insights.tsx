@@ -20,10 +20,20 @@ const Insights: React.FC = () => {
         {recommendations.length > 0 && (
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-gray-400 uppercase">Recommendations</h3>
-            {recommendations.map((rec: string, idx: number) => (
+            {recommendations.map((rec: any, idx: number) => (
               <div key={idx} className="bg-blue-500/10 border border-blue-500/20 p-3 rounded flex gap-3 text-sm">
                 <AlertCircle className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                <span>{rec}</span>
+                <div>
+                  {typeof rec === 'string' ? (
+                    <span>{rec}</span>
+                  ) : (
+                    <>
+                      <div className="font-bold mb-1">{rec.action}</div>
+                      <div className="text-gray-400 text-xs"><span className="font-semibold text-gray-300">Target:</span> {rec.target}</div>
+                      <div className="text-gray-400 text-xs mt-1"><span className="font-semibold text-gray-300">Reason:</span> {rec.reason}</div>
+                    </>
+                  )}
+                </div>
               </div>
             ))}
           </div>

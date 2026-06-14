@@ -37,7 +37,10 @@ class ArchitectureExplorerPanel {
       column || vscode.ViewColumn.One,
       {
         enableScripts: true,
-        localResourceRoots: [extensionUri]
+        localResourceRoots: [
+          extensionUri,
+          ...(vscode.workspace.workspaceFolders ? vscode.workspace.workspaceFolders.map(f => f.uri) : [])
+        ]
       }
     );
 
@@ -101,23 +104,18 @@ class ArchitectureExplorerPanel {
         const workspacePath = workspaceFolders[0].uri.fsPath;
         const jsonPath = path.join(workspacePath, 'architecture.json');
         const mmdPath = path.join(workspacePath, 'architecture.mmd');
+        
         if (fs.existsSync(jsonPath)) {
-            const { exec } = require('child_process');
-            exec('python mermaid_generator.py architecture.json', { cwd: workspacePath }, (error: any) => {
-                if (error) {
-                    console.error(`Error running mermaid_generator: ${error.message}`);
-                }
-                const data = fs.readFileSync(jsonPath, 'utf8');
-                try {
-                    const parsed = JSON.parse(data);
-                    if (fs.existsSync(mmdPath)) {
-                        parsed.mmd = fs.readFileSync(mmdPath, 'utf8');
-                    }
-                    this._panel.webview.postMessage({ type: 'architectureData', data: parsed });
-                } catch (e) {
-                    console.error("Failed to parse architecture.json", e);
-                }
+            const jsonUri = this._panel.webview.asWebviewUri(vscode.Uri.file(jsonPath)).toString();
+            const mmdUri = fs.existsSync(mmdPath) ? this._panel.webview.asWebviewUri(vscode.Uri.file(mmdPath)).toString() : undefined;
+            
+            this._panel.webview.postMessage({ 
+                type: 'architectureDataUri', 
+                jsonUri, 
+                mmdUri 
             });
+        } else {
+            vscode.window.showErrorMessage("Architecture Explorer: architecture.json not found in workspace.");
         }
     }
   }

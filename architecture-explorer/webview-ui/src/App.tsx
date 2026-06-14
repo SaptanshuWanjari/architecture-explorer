@@ -14,6 +14,19 @@ function App() {
     const handleMessage = (event: MessageEvent) => {
       const message = event.data;
       switch (message.type) {
+        case 'architectureDataUri':
+          Promise.all([
+            fetch(message.jsonUri).then(r => r.json()),
+            message.mmdUri ? fetch(message.mmdUri).then(r => r.text()) : Promise.resolve(null)
+          ]).then(([parsedJson, mmdText]) => {
+            if (mmdText) {
+              parsedJson.mmd = mmdText;
+            }
+            setData(parsedJson);
+          }).catch(err => {
+            console.error("Failed to fetch architecture data", err);
+          });
+          break;
         case 'architectureData':
           setData(message.data);
           break;

@@ -49,7 +49,10 @@ const Graph: React.FC = () => {
       startOnLoad: false,
       theme: 'dark',
       securityLevel: 'loose',
+      maxTextSize: 1000000,
     });
+    // @ts-ignore
+    mermaid.mermaidAPI.updateSiteConfig({ maxEdges: 100000 });
   }, []);
 
   useEffect(() => {

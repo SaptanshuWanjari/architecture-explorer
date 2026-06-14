@@ -9,14 +9,14 @@ def run_cmd(cmd: list[str]) -> str:
 
 def mine_repository() -> dict:
     log_format = "%H|%aI|%aN|%s"
-    log_output = run_cmd(["git", "log", f"--format={log_format}", "--reverse"])
+    log_output = run_cmd(["git", "log", "-n", "5", f"--format={log_format}"])
     
     commits = []
     if not log_output:
         return {"commits": [], "timeline": []}
         
-    for line in log_output.strip().split('\n'):
-        if not line: continue
+    lines = [line for line in log_output.strip().split('\n') if line]
+    for line in reversed(lines):
         parts = line.split('|', 3)
         if len(parts) == 4:
             commits.append({
@@ -28,7 +28,7 @@ def mine_repository() -> dict:
                 "files": []
             })
             
-    stat_output = run_cmd(["git", "log", "--numstat", "--format=%H"])
+    stat_output = run_cmd(["git", "log", "-n", "5", "--numstat", "--format=%H"])
     current_sha = None
     commit_map = {c["sha"]: c for c in commits}
     
