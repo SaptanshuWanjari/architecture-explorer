@@ -7,12 +7,17 @@ export interface AppState {
   searchQuery: string;
   riskThreshold: number;
   expandedSubsystems: string[];
+  isAnalyzing: boolean;
+  logs: string[];
   
   setData: (data: any) => void;
   setSelectedNodeId: (id: string | null) => void;
   setSearchQuery: (query: string) => void;
   setRiskThreshold: (threshold: number) => void;
   toggleSubsystem: (subsystem: string) => void;
+  setIsAnalyzing: (isAnalyzing: boolean) => void;
+  addLog: (log: string) => void;
+  clearLogs: () => void;
 }
 
 export const useStore = create<AppState>()(
@@ -23,6 +28,8 @@ export const useStore = create<AppState>()(
       searchQuery: '',
       riskThreshold: 0,
       expandedSubsystems: [],
+      isAnalyzing: false,
+      logs: [],
 
       setData: (data) => set({ data }),
       setSelectedNodeId: (selectedNodeId) => set({ selectedNodeId }),
@@ -34,6 +41,9 @@ export const useStore = create<AppState>()(
             ? state.expandedSubsystems.filter((s) => s !== sub)
             : [...state.expandedSubsystems, sub],
         })),
+      setIsAnalyzing: (isAnalyzing) => set({ isAnalyzing }),
+      addLog: (log) => set((state) => ({ logs: [...state.logs, log] })),
+      clearLogs: () => set({ logs: [] }),
     }),
     {
       name: 'architecture-explorer-storage',

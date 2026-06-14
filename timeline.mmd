@@ -1,26 +1,27 @@
 timeline
-    title System Architecture Evolution
-    Python Pipeline Foundation
-        Initial Python tool orchestrated by main.py
-        Git ingestion via git_miner - subprocess plus json
-        Modular single-responsibility analyzers introduced
-        Output generators - mermaid and llm generators
-        Derived artifacts - architecture.json and architecture.mmd
-    Refactor and Consolidation
-        Commit 1f201f1 - refactor of mmd and timeline generators
-        Mega-commit touching 10 Python modules together
-    Heatmap Capability Added
-        Commit with feat heatmap generation message
-        heatmap_engine.py added with 130 insertions and 42 deletions
-    VSCode Extension Sidecar
-        Commit 397a908 - architecture-explorer directory spawned
-        3849 insertions across 27 files introduced wholesale
-        Extension host in TypeScript with webview-ui subtree
-    Webview SPA Migration
-        Commit 65e3678 - use webview instead of side panel
-        Migration to mermaid for better rendering
-        React components - Graph, Hotspots, Insights, RiskSummary
-        Graph.tsx became the heaviest churn node with 230 insertions and 147 deletions
-    Documentation as Artifact
-        arch.md, architecture.json, architecture.mmd, timeline.mmd committed alongside source
-        architecture.json became highest-churn derived output
+    title Architecture Evolution Timeline
+    Section Foundation - Python Backend
+        Initial commit : Python analyzers created (git_miner, subsystem_detector, milestone_finder)
+        Module growth : Added commit, ownership, temporal, dependency, heatmap analyzers
+        Output contract : architecture.json established as primary data artifact
+    Section Extension Layer - VS Code Integration
+        Extension host : architecture-explorer/src/extension.ts created as integration hub
+        Workspace setup : Dual .vscode/ directories configured for layered builds
+        First UI : Side panel rendering with TSX components
+    Section Migration - Webview Pivot
+        Commit 65e3678 : Migrated from side panel to webview architecture
+        Commit 65e3678 : Adopted Mermaid for diagram rendering
+        Graph.tsx refactor : In-place component rewrite during migration
+    Section Features - Heatmap and AI
+        Commit 23d1259 : Heatmap engine introduced with co-changes
+        LLM integration : llm_generator.py added with urllib HTTP client
+        Co-change cluster : main.py, heatmap_engine, llm_generator updated together
+    Section Webview Maturity - Component Ecosystem
+        React stack : Vite + Tailwind frontend established
+        Components added : Hotspots, Insights, RiskSummary components introduced
+        State management : store.ts as single source of truth
+        IPC bridge : vscode.ts formalized as webview-extension boundary
+    Section Hardening - Production Readiness
+        Commit fdb416e : Remote architecture data loading enabled
+        Schema evolution : architecture.json grew to 1429 insertions
+        Pattern lock-in : Producer-Consumer between Python pipeline and webview

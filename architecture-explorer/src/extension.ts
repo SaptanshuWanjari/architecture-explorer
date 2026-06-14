@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
-
+import * as cp from 'child_process';
 export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.commands.registerCommand('architecture-explorer.showGraph', () => {
@@ -74,6 +74,11 @@ class ArchitectureExplorerPanel {
             this._sendArchitectureData();
           }
           break;
+        case 'runAnalysis':
+          {
+            this._runAnalysis();
+          }
+          break;
       }
     }, null, this._disposables);
 
@@ -118,6 +123,45 @@ class ArchitectureExplorerPanel {
             vscode.window.showErrorMessage("Architecture Explorer: architecture.json not found in workspace.");
         }
     }
+  }
+
+  private _runAnalysis() {
+    const workspaceFolders = vscode.workspace.workspaceFolders;
+    if (!workspaceFolders) {
+      this._panel.webview.postMessage({ type: 'analysisLog', message: 'Error: No workspace open.' });
+      this._panel.webview.postMessage({ type: 'analysisCompleted' });
+      return;
+    }
+
+    const workspacePath = workspaceFolders[0].uri.fsPath;
+    const scriptPath = path.join(this._extensionUri.fsPath, '..', 'main.py');
+    
+    this._panel.webview.postMessage({ type: 'analysisLog', message: `Starting analysis in ${workspacePath}...` });
+    this._panel.webview.postMessage({ type: 'analysisLog', message: `Executing: python ${scriptPath} ${workspacePath}` });
+
+    const process = cp.spawn('python', [scriptPath, workspacePath]);
+
+    process.stdout.on('data', (data) => {
+      this._panel.webview.postMessage({ type: 'analysisLog', message: data.toString() });
+    });
+
+    process.stderr.on('data', (data) => {
+      this._panel.webview.postMessage({ type: 'analysisLog', message: data.toString() });
+    });
+
+    process.on('close', (code) => {
+      this._panel.webview.postMessage({ type: 'analysisLog', message: `Analysis finished with exit code ${code}` });
+      this._panel.webview.postMessage({ type: 'analysisCompleted' });
+      // Automatically refresh data after run
+      if (code === 0) {
+        this._sendArchitectureData();
+      }
+    });
+
+    process.on('error', (err) => {
+      this._panel.webview.postMessage({ type: 'analysisLog', message: `Failed to start subprocess: ${err.message}` });
+      this._panel.webview.postMessage({ type: 'analysisCompleted' });
+    });
   }
 
   private _getHtmlForWebview(webview: vscode.Webview) {

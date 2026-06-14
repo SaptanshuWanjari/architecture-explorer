@@ -1,286 +1,11 @@
 {
-  "architecture": {
-    "subsystems": [
-      {
-        "name": "Python Analysis Core",
-        "confidence": 95,
-        "evidence": [
-          "Co-located *.py modules at repo root: git_miner.py, commit_analyzer.py, dependency_graph.py, ownership_analyzer.py, temporal_analyzer.py, subsystem_detector.py, heatmap_engine.py, llm_generator.py, mermaid_generator.py, source_validator.py, milestone_finder.py, main.py",
-          "dependency_graph edges show main.py imports all analyzer modules (git_miner, subsystem_detector, milestone_finder, source_validator, llm_generator, commit_analyzer, ownership_analyzer, temporal_analyzer, dependency_graph, heatmap_engine)",
-          "All Python source files share identical commit co-change neighborhoods (touched together in commit 1f201f1)"
-        ]
-      },
-      {
-        "name": "VSCode Extension Host",
-        "confidence": 90,
-        "evidence": [
-          "Directory architecture-explorer/ introduced wholesale in commit 397a908 (3849 insertions, 27 files)",
-          "Contains extension.ts (155 lines), package.json with VSCode manifest, tsconfig.json, .vscode/launch.json, .vscode/tasks.json",
-          "extension.ts co-evolves with package.json and webview-ui files across commits 397a908 and 65e3678 (touched 2x)"
-        ]
-      },
-      {
-        "name": "Webview UI (React/TypeScript)",
-        "confidence": 90,
-        "evidence": [
-          "architecture-explorer/webview-ui/ subtree with App.tsx, main.tsx, store.ts, vscode.ts",
-          "Component set: Graph.tsx (230 insertions, 147 deletions across 2 commits), Hotspots.tsx, Insights.tsx, RiskSummary.tsx",
-          "Build stack: vite.config.ts, tailwind.config.js, postcss.config.js, index.html \u2014 indicating a Vite-bundled SPA"
-        ]
-      },
-      {
-        "name": "Visualization & Output Generators",
-        "confidence": 85,
-        "evidence": [
-          "mermaid_generator.py (imports json, os, sys, urllib.request) emits .mmd diagrams",
-          "llm_generator.py (imports json, os, urllib.request, urllib.error) \u2014 LLM-backed narrative generation",
-          "heatmap_engine.py (imports collections, os) \u2014 produced the 'feat: heatmap generation' commit with 130 insertions / 42 deletions"
-        ]
-      },
-      {
-        "name": "Git History Ingestion",
-        "confidence": 88,
-        "evidence": [
-          "git_miner.py uses subprocess + json \u2014 the only source of raw git data",
-          "All downstream analyzers transitively depend on its output via main.py orchestration",
-          "touched in commit 1f201f1 with +5/-1"
-        ]
-      },
-      {
-        "name": "Generated Architecture Artifacts",
-        "confidence": 92,
-        "evidence": [
-          "architecture.json (717 insertions, 246 deletions across 3 commits; touch_frequency=3) \u2014 central output schema",
-          "architecture.mmd (128 insertions, 76 deletions; touch_frequency=2) and timeline.mmd (12 insertions, 5 deletions; touch_frequency=2)",
-          "All three co-change with every Python module change, indicating they are derived/regenerated rather than hand-authored"
-        ]
-      }
-    ],
-    "patterns": [
-      {
-        "name": "Orchestrator/Pipeline",
-        "confidence": 93,
-        "evidence": [
-          "dependency_graph: main.py is the single fan-in node with 10 outbound edges to all analyzers (git_miner, subsystem_detector, milestone_finder, source_validator, llm_generator, commit_analyzer, ownership_analyzer, temporal_analyzer, dependency_graph, heatmap_engine)",
-          "git_miner acts as the first pipeline stage; analyzers follow; generators (llm_generator, mermaid_generator) terminate the chain",
-          "Temporal evolution shows features added as linear commits (heatmap, VSC extension) wired into the same main.py entry"
-        ]
-      },
-      {
-        "name": "Modular Plugin / Single-Responsibility Analyzers",
-        "confidence": 88,
-        "evidence": [
-          "Each analyzer (commit_analyzer, ownership_analyzer, temporal_analyzer, dependency_graph, subsystem_detector, heatmap_engine) is a self-contained *.py file",
-          "Each pulls only stdlib (collections, os, datetime, ast, json) \u2014 minimal cross-coupling between analyzers",
-          "main.py composes them as independent modules rather than a class hierarchy"
-        ]
-      },
-      {
-        "name": "Layered Architecture (CLI/Tool)",
-        "confidence": 85,
-        "evidence": [
-          "Layer 1 (Entry): main.py",
-          "Layer 2 (Acquisition): git_miner.py (subprocess + json)",
-          "Layer 3 (Analysis): commit_analyzer, dependency_graph, ownership_analyzer, temporal_analyzer, subsystem_detector, heatmap_engine",
-          "Layer 4 (Output): llm_generator, mermaid_generator, architecture.json/.mmd artifacts"
-        ]
-      },
-      {
-        "name": "Extension\u2013Webview (Host + Embedded SPA)",
-        "confidence": 87,
-        "evidence": [
-          "Commit 65e3678 message: 'fix(extension): use webview instead of side panel. migrate to mermaid for better rendering'",
-          "architecture-explorer/src/extension.ts (224 insertions, 34 deletions) is the host side",
-          "architecture-explorer/webview-ui/ is the embedded SPA consumed by extension.ts via vscode.ts bridge (21 lines)",
-          "Graph.tsx was the heaviest churn node (230 ins / 147 del) \u2014 webview rendering surface"
-        ]
-      },
-      {
-        "name": "Strangler / Sidecar Growth",
-        "confidence": 70,
-        "evidence": [
-          "First 3 commits evolve the Python tool only (commits 1f201f1, bbca59e, 23d1259)",
-          "Commit 397a908 introduces a parallel architecture-explorer/ subtree in a single 3849-insertion commit \u2014 classic sidecar addition",
-          "Original Python pipeline continues to be maintained (touch_frequency=2 for heatmap_engine.py, llm_generator.py, main.py after the extension was added)"
-        ]
-      },
-      {
-        "name": "Documentation-as-Artifact",
-        "confidence": 78,
-        "evidence": [
-          "arch.md, architecture.json, architecture.mmd, timeline.mmd are committed alongside source",
-          "architecture.json has the highest churn (3 commits, 717+/246-) of any non-__pycache__ file",
-          "Co-change pattern: every Python module change is accompanied by an architecture.json/.mmd update"
-        ]
-      }
-    ],
-    "layers": [
-      {
-        "name": "Entry / Orchestration",
-        "confidence": 94,
-        "evidence": [
-          "main.py: imports sys/json/os and 10 internal modules; touch_frequency=2 with +46/-8",
-          "Only file in the dependency graph with outbound edges to every other module"
-        ]
-      },
-      {
-        "name": "Data Acquisition",
-        "confidence": 90,
-        "evidence": [
-          "git_miner.py: dependency_graph edges to subprocess and json",
-          "Sole producer of raw git data consumed by all analyzers"
-        ]
-      },
-      {
-        "name": "Analysis",
-        "confidence": 92,
-        "evidence": [
-          "Files: commit_analyzer.py, dependency_graph.py, ownership_analyzer.py, temporal_analyzer.py, subsystem_detector.py, heatmap_engine.py, source_validator.py, milestone_finder.py",
-          "Imports limited to stdlib (collections, os, datetime, ast) \u2014 no analyzer imports another analyzer",
-          "Co-change frequency: all modified together in commit 1f201f1 (refactor: fix mmd generator and timeline generator)"
-        ]
-      },
-      {
-        "name": "Output / Generation",
-        "confidence": 88,
-        "evidence": [
-          "mermaid_generator.py and llm_generator.py both import json/os plus urllib.request",
-          "Produce architecture.json, architecture.mmd, timeline.mmd \u2014 all co-change in commits 1f201f1, bbca59e, 23d1259"
-        ]
-      },
-      {
-        "name": "Extension Host (Node/TypeScript)",
-        "confidence": 86,
-        "evidence": [
-          "architecture-explorer/src/extension.ts, package.json, tsconfig.json",
-          "extension.ts has 2 touch points and 224 ins / 34 del \u2014 active evolution"
-        ]
-      },
-      {
-        "name": "Webview Presentation (React)",
-        "confidence": 90,
-        "evidence": [
-          "architecture-explorer/webview-ui/src/{App.tsx, main.tsx, store.ts, vscode.ts}",
-          "architecture-explorer/webview-ui/src/components/{Graph.tsx, Hotspots.tsx, Insights.tsx, RiskSummary.tsx}",
-          "Vite + Tailwind + PostCSS toolchain (vite.config.ts, tailwind.config.js, postcss.config.js)"
-        ]
-      }
-    ]
-  },
+  "architecture": {},
   "heatmap": {
-    "__pycache__/temporal_analyzer.cpython-314.pyc": {
-      "file": "__pycache__/temporal_analyzer.cpython-314.pyc",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "arch.md": {
-      "file": "arch.md",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture.json": {
-      "file": "architecture.json",
-      "riskScore": 16.4,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "temporal_analyzer.py": {
-      "file": "temporal_analyzer.py",
-      "riskScore": 16.8,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/package.json": {
-      "file": "architecture-explorer/package.json",
-      "riskScore": 14.6,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/tsconfig.json": {
-      "file": "architecture-explorer/tsconfig.json",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
     "architecture-explorer/webview-ui/node_modules/katex/src/metrics/format_json.py": {
       "file": "architecture-explorer/webview-ui/node_modules/katex/src/metrics/format_json.py",
       "riskScore": 1.0,
       "riskLevel": "Safe",
       "reasons": [],
-      "confidence": 90
-    },
-    "subsystem_detector.py": {
-      "file": "subsystem_detector.py",
-      "riskScore": 16.8,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/webview-ui/package.json": {
-      "file": "architecture-explorer/webview-ui/package.json",
-      "riskScore": 14.6,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/webview-ui/src/components/Hotspots.tsx": {
-      "file": "architecture-explorer/webview-ui/src/components/Hotspots.tsx",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "git_miner.py": {
-      "file": "git_miner.py",
-      "riskScore": 16.8,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/webview-ui/src/main.tsx": {
-      "file": "architecture-explorer/webview-ui/src/main.tsx",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "__pycache__/ownership_analyzer.cpython-314.pyc": {
-      "file": "__pycache__/ownership_analyzer.cpython-314.pyc",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
       "confidence": 90
     },
     "architecture-explorer/webview-ui/tailwind.config.js": {
@@ -292,8 +17,15 @@
       ],
       "confidence": 90
     },
-    "architecture-explorer/webview-ui/src/components/Insights.tsx": {
-      "file": "architecture-explorer/webview-ui/src/components/Insights.tsx",
+    "ownership_analyzer.py": {
+      "file": "ownership_analyzer.py",
+      "riskScore": 6.5,
+      "riskLevel": "Safe",
+      "reasons": [],
+      "confidence": 90
+    },
+    ".vscode/tasks.json": {
+      "file": ".vscode/tasks.json",
       "riskScore": 11.3,
       "riskLevel": "Safe",
       "reasons": [
@@ -301,8 +33,17 @@
       ],
       "confidence": 90
     },
-    "commit_analyzer.py": {
-      "file": "commit_analyzer.py",
+    "__pycache__/heatmap_engine.cpython-314.pyc": {
+      "file": "__pycache__/heatmap_engine.cpython-314.pyc",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "llm_generator.py": {
+      "file": "llm_generator.py",
       "riskScore": 16.8,
       "riskLevel": "Safe",
       "reasons": [
@@ -310,9 +51,9 @@
       ],
       "confidence": 90
     },
-    "architecture-explorer/webview-ui/src/vscode.ts": {
-      "file": "architecture-explorer/webview-ui/src/vscode.ts",
-      "riskScore": 11.3,
+    "architecture-explorer/src/extension.ts": {
+      "file": "architecture-explorer/src/extension.ts",
+      "riskScore": 16.4,
       "riskLevel": "Safe",
       "reasons": [
         "High ownership risk (concentration 100%)"
@@ -328,8 +69,8 @@
       ],
       "confidence": 90
     },
-    "architecture-explorer/.vscode/tasks.json": {
-      "file": "architecture-explorer/.vscode/tasks.json",
+    "architecture-explorer/tsconfig.json": {
+      "file": "architecture-explorer/tsconfig.json",
       "riskScore": 11.3,
       "riskLevel": "Safe",
       "reasons": [
@@ -337,27 +78,45 @@
       ],
       "confidence": 90
     },
-    "heatmap_engine.py": {
-      "file": "heatmap_engine.py",
-      "riskScore": 20.1,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "__pycache__/commit_analyzer.cpython-314.pyc": {
-      "file": "__pycache__/commit_analyzer.cpython-314.pyc",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "timeline.mmd": {
-      "file": "timeline.mmd",
+    "__pycache__/llm_generator.cpython-314.pyc": {
+      "file": "__pycache__/llm_generator.cpython-314.pyc",
       "riskScore": 14.6,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "main.py": {
+      "file": "main.py",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture-explorer/webview-ui/package-lock.json": {
+      "file": "architecture-explorer/webview-ui/package-lock.json",
+      "riskScore": 14.6,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture-explorer/.gitignore": {
+      "file": "architecture-explorer/.gitignore",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/impact_agent.cpython-314.pyc": {
+      "file": "__pycache__/impact_agent.cpython-314.pyc",
+      "riskScore": 11.3,
       "riskLevel": "Safe",
       "reasons": [
         "High ownership risk (concentration 100%)"
@@ -378,9 +137,204 @@
       "reasons": [],
       "confidence": 90
     },
-    "__pycache__/impact_agent.cpython-314.pyc": {
-      "file": "__pycache__/impact_agent.cpython-314.pyc",
+    "architecture-explorer/webview-ui/vite.config.ts": {
+      "file": "architecture-explorer/webview-ui/vite.config.ts",
       "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "commit_analyzer.py": {
+      "file": "commit_analyzer.py",
+      "riskScore": 6.5,
+      "riskLevel": "Safe",
+      "reasons": [],
+      "confidence": 90
+    },
+    "dependency_graph.py": {
+      "file": "dependency_graph.py",
+      "riskScore": 6.5,
+      "riskLevel": "Safe",
+      "reasons": [],
+      "confidence": 90
+    },
+    "architecture-explorer/webview-ui/src/vscode.ts": {
+      "file": "architecture-explorer/webview-ui/src/vscode.ts",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "git_miner.py": {
+      "file": "git_miner.py",
+      "riskScore": 16.8,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "milestone_finder.py": {
+      "file": "milestone_finder.py",
+      "riskScore": 6.5,
+      "riskLevel": "Safe",
+      "reasons": [],
+      "confidence": 90
+    },
+    "architecture-explorer/webview-ui/src/main.tsx": {
+      "file": "architecture-explorer/webview-ui/src/main.tsx",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture.mmd": {
+      "file": "architecture.mmd",
+      "riskScore": 14.6,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "__pycache__/git_miner.cpython-314.pyc": {
+      "file": "__pycache__/git_miner.cpython-314.pyc",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture-explorer/webview-ui/src/store.ts": {
+      "file": "architecture-explorer/webview-ui/src/store.ts",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture-explorer/webview-ui/src/components/Hotspots.tsx": {
+      "file": "architecture-explorer/webview-ui/src/components/Hotspots.tsx",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture.json": {
+      "file": "architecture.json",
+      "riskScore": 16.4,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture-explorer/webview-ui/src/App.tsx": {
+      "file": "architecture-explorer/webview-ui/src/App.tsx",
+      "riskScore": 14.6,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "mermaid_generator.py": {
+      "file": "mermaid_generator.py",
+      "riskScore": 1.0,
+      "riskLevel": "Safe",
+      "reasons": [],
+      "confidence": 90
+    },
+    "architecture-explorer/webview-ui/src/components/Graph.tsx": {
+      "file": "architecture-explorer/webview-ui/src/components/Graph.tsx",
+      "riskScore": 16.4,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture-explorer/webview-ui/src/index.css": {
+      "file": "architecture-explorer/webview-ui/src/index.css",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    ".vscode/launch.json": {
+      "file": ".vscode/launch.json",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "temporal_analyzer.py": {
+      "file": "temporal_analyzer.py",
+      "riskScore": 6.5,
+      "riskLevel": "Safe",
+      "reasons": [],
+      "confidence": 90
+    },
+    "architecture-explorer/webview-ui/node_modules/katex/src/fonts/generate_fonts.py": {
+      "file": "architecture-explorer/webview-ui/node_modules/katex/src/fonts/generate_fonts.py",
+      "riskScore": 1.0,
+      "riskLevel": "Safe",
+      "reasons": [],
+      "confidence": 90
+    },
+    "architecture-explorer/package-lock.json": {
+      "file": "architecture-explorer/package-lock.json",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture-explorer/.vscode/launch.json": {
+      "file": "architecture-explorer/.vscode/launch.json",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "heatmap_engine.py": {
+      "file": "heatmap_engine.py",
+      "riskScore": 16.8,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture-explorer/webview-ui/postcss.config.js": {
+      "file": "architecture-explorer/webview-ui/postcss.config.js",
+      "riskScore": 11.3,
+      "riskLevel": "Safe",
+      "reasons": [
+        "High ownership risk (concentration 100%)"
+      ],
+      "confidence": 90
+    },
+    "architecture-explorer/webview-ui/package.json": {
+      "file": "architecture-explorer/webview-ui/package.json",
+      "riskScore": 14.6,
       "riskLevel": "Safe",
       "reasons": [
         "High ownership risk (concentration 100%)"
@@ -403,17 +357,8 @@
       ],
       "confidence": 90
     },
-    "ownership_analyzer.py": {
-      "file": "ownership_analyzer.py",
-      "riskScore": 16.8,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "__pycache__/dependency_graph.cpython-314.pyc": {
-      "file": "__pycache__/dependency_graph.cpython-314.pyc",
+    "architecture-explorer/.vscode/tasks.json": {
+      "file": "architecture-explorer/.vscode/tasks.json",
       "riskScore": 11.3,
       "riskLevel": "Safe",
       "reasons": [
@@ -421,168 +366,8 @@
       ],
       "confidence": 90
     },
-    "__pycache__/heatmap_engine.cpython-314.pyc": {
-      "file": "__pycache__/heatmap_engine.cpython-314.pyc",
-      "riskScore": 14.6,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "dependency_graph.py": {
-      "file": "dependency_graph.py",
-      "riskScore": 16.8,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/src/extension.ts": {
-      "file": "architecture-explorer/src/extension.ts",
-      "riskScore": 14.6,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "main.py": {
-      "file": "main.py",
-      "riskScore": 14.6,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    ".vscode/tasks.json": {
-      "file": ".vscode/tasks.json",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/webview-ui/postcss.config.js": {
-      "file": "architecture-explorer/webview-ui/postcss.config.js",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/webview-ui/src/App.tsx": {
-      "file": "architecture-explorer/webview-ui/src/App.tsx",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/.gitignore": {
-      "file": "architecture-explorer/.gitignore",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "llm_generator.py": {
-      "file": "llm_generator.py",
-      "riskScore": 20.1,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/webview-ui/node_modules/katex/src/fonts/generate_fonts.py": {
-      "file": "architecture-explorer/webview-ui/node_modules/katex/src/fonts/generate_fonts.py",
-      "riskScore": 1.0,
-      "riskLevel": "Safe",
-      "reasons": [],
-      "confidence": 90
-    },
-    "__pycache__/subsystem_detector.cpython-314.pyc": {
-      "file": "__pycache__/subsystem_detector.cpython-314.pyc",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/package-lock.json": {
-      "file": "architecture-explorer/package-lock.json",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/webview-ui/package-lock.json": {
-      "file": "architecture-explorer/webview-ui/package-lock.json",
-      "riskScore": 14.6,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "__pycache__/llm_generator.cpython-314.pyc": {
-      "file": "__pycache__/llm_generator.cpython-314.pyc",
-      "riskScore": 16.4,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/webview-ui/vite.config.ts": {
-      "file": "architecture-explorer/webview-ui/vite.config.ts",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/webview-ui/src/index.css": {
-      "file": "architecture-explorer/webview-ui/src/index.css",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "__pycache__/git_miner.cpython-314.pyc": {
-      "file": "__pycache__/git_miner.cpython-314.pyc",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/webview-ui/src/components/Graph.tsx": {
-      "file": "architecture-explorer/webview-ui/src/components/Graph.tsx",
-      "riskScore": 14.6,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "milestone_finder.py": {
-      "file": "milestone_finder.py",
+    "subsystem_detector.py": {
+      "file": "subsystem_detector.py",
       "riskScore": 6.5,
       "riskLevel": "Safe",
       "reasons": [],
@@ -595,8 +380,8 @@
       "reasons": [],
       "confidence": 90
     },
-    "architecture.mmd": {
-      "file": "architecture.mmd",
+    "architecture-explorer/package.json": {
+      "file": "architecture-explorer/package.json",
       "riskScore": 14.6,
       "riskLevel": "Safe",
       "reasons": [
@@ -604,36 +389,18 @@
       ],
       "confidence": 90
     },
-    ".vscode/launch.json": {
-      "file": ".vscode/launch.json",
-      "riskScore": 11.3,
+    "architecture-explorer/webview-ui/src/components/Insights.tsx": {
+      "file": "architecture-explorer/webview-ui/src/components/Insights.tsx",
+      "riskScore": 14.6,
       "riskLevel": "Safe",
       "reasons": [
         "High ownership risk (concentration 100%)"
       ],
       "confidence": 90
     },
-    "architecture-explorer/webview-ui/src/store.ts": {
-      "file": "architecture-explorer/webview-ui/src/store.ts",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "architecture-explorer/.vscode/launch.json": {
-      "file": "architecture-explorer/.vscode/launch.json",
-      "riskScore": 11.3,
-      "riskLevel": "Safe",
-      "reasons": [
-        "High ownership risk (concentration 100%)"
-      ],
-      "confidence": 90
-    },
-    "mermaid_generator.py": {
-      "file": "mermaid_generator.py",
-      "riskScore": 11.3,
+    "timeline.mmd": {
+      "file": "timeline.mmd",
+      "riskScore": 14.6,
       "riskLevel": "Safe",
       "reasons": [
         "High ownership risk (concentration 100%)"
@@ -644,132 +411,12 @@
   "hotspots": [],
   "impactPredictions": [
     {
-      "file": "__pycache__/temporal_analyzer.cpython-314.pyc",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "arch.md",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "architecture.json",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 16.4
-      }
-    },
-    {
-      "file": "temporal_analyzer.py",
-      "impact": {
-        "directFiles": [
-          "main.py"
-        ],
-        "indirectFiles": [],
-        "subsystems": [
-          "root"
-        ],
-        "estimatedRisk": 16.8
-      }
-    },
-    {
-      "file": "architecture-explorer/package.json",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 14.6
-      }
-    },
-    {
-      "file": "architecture-explorer/tsconfig.json",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
       "file": "architecture-explorer/webview-ui/node_modules/katex/src/metrics/format_json.py",
       "impact": {
         "directFiles": [],
         "indirectFiles": [],
         "subsystems": [],
         "estimatedRisk": 1.0
-      }
-    },
-    {
-      "file": "subsystem_detector.py",
-      "impact": {
-        "directFiles": [
-          "main.py"
-        ],
-        "indirectFiles": [],
-        "subsystems": [
-          "root"
-        ],
-        "estimatedRisk": 16.8
-      }
-    },
-    {
-      "file": "architecture-explorer/webview-ui/package.json",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 14.6
-      }
-    },
-    {
-      "file": "architecture-explorer/webview-ui/src/components/Hotspots.tsx",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "git_miner.py",
-      "impact": {
-        "directFiles": [
-          "main.py"
-        ],
-        "indirectFiles": [],
-        "subsystems": [
-          "root"
-        ],
-        "estimatedRisk": 16.8
-      }
-    },
-    {
-      "file": "architecture-explorer/webview-ui/src/main.tsx",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "__pycache__/ownership_analyzer.cpython-314.pyc",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
       }
     },
     {
@@ -782,7 +429,20 @@
       }
     },
     {
-      "file": "architecture-explorer/webview-ui/src/components/Insights.tsx",
+      "file": "ownership_analyzer.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 6.5
+      }
+    },
+    {
+      "file": ".vscode/tasks.json",
       "impact": {
         "directFiles": [],
         "indirectFiles": [],
@@ -791,7 +451,16 @@
       }
     },
     {
-      "file": "commit_analyzer.py",
+      "file": "__pycache__/heatmap_engine.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "llm_generator.py",
       "impact": {
         "directFiles": [
           "main.py"
@@ -804,12 +473,12 @@
       }
     },
     {
-      "file": "architecture-explorer/webview-ui/src/vscode.ts",
+      "file": "architecture-explorer/src/extension.ts",
       "impact": {
         "directFiles": [],
         "indirectFiles": [],
         "subsystems": [],
-        "estimatedRisk": 11.3
+        "estimatedRisk": 16.4
       }
     },
     {
@@ -822,7 +491,7 @@
       }
     },
     {
-      "file": "architecture-explorer/.vscode/tasks.json",
+      "file": "architecture-explorer/tsconfig.json",
       "impact": {
         "directFiles": [],
         "indirectFiles": [],
@@ -831,34 +500,48 @@
       }
     },
     {
-      "file": "heatmap_engine.py",
-      "impact": {
-        "directFiles": [
-          "main.py"
-        ],
-        "indirectFiles": [],
-        "subsystems": [
-          "root"
-        ],
-        "estimatedRisk": 20.1
-      }
-    },
-    {
-      "file": "__pycache__/commit_analyzer.cpython-314.pyc",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "timeline.mmd",
+      "file": "__pycache__/llm_generator.cpython-314.pyc",
       "impact": {
         "directFiles": [],
         "indirectFiles": [],
         "subsystems": [],
         "estimatedRisk": 14.6
+      }
+    },
+    {
+      "file": "main.py",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "architecture-explorer/webview-ui/package-lock.json",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 14.6
+      }
+    },
+    {
+      "file": "architecture-explorer/.gitignore",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "__pycache__/impact_agent.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
       }
     },
     {
@@ -884,12 +567,243 @@
       }
     },
     {
-      "file": "__pycache__/impact_agent.cpython-314.pyc",
+      "file": "architecture-explorer/webview-ui/vite.config.ts",
       "impact": {
         "directFiles": [],
         "indirectFiles": [],
         "subsystems": [],
         "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "commit_analyzer.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 6.5
+      }
+    },
+    {
+      "file": "dependency_graph.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 6.5
+      }
+    },
+    {
+      "file": "architecture-explorer/webview-ui/src/vscode.ts",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "git_miner.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 16.8
+      }
+    },
+    {
+      "file": "milestone_finder.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 6.5
+      }
+    },
+    {
+      "file": "architecture-explorer/webview-ui/src/main.tsx",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "architecture.mmd",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 14.6
+      }
+    },
+    {
+      "file": "__pycache__/git_miner.cpython-314.pyc",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "architecture-explorer/webview-ui/src/store.ts",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "architecture-explorer/webview-ui/src/components/Hotspots.tsx",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "architecture.json",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 16.4
+      }
+    },
+    {
+      "file": "architecture-explorer/webview-ui/src/App.tsx",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 14.6
+      }
+    },
+    {
+      "file": "mermaid_generator.py",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 1.0
+      }
+    },
+    {
+      "file": "architecture-explorer/webview-ui/src/components/Graph.tsx",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 16.4
+      }
+    },
+    {
+      "file": "architecture-explorer/webview-ui/src/index.css",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": ".vscode/launch.json",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "temporal_analyzer.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 6.5
+      }
+    },
+    {
+      "file": "architecture-explorer/webview-ui/node_modules/katex/src/fonts/generate_fonts.py",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 1.0
+      }
+    },
+    {
+      "file": "architecture-explorer/package-lock.json",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "architecture-explorer/.vscode/launch.json",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "heatmap_engine.py",
+      "impact": {
+        "directFiles": [
+          "main.py"
+        ],
+        "indirectFiles": [],
+        "subsystems": [
+          "root"
+        ],
+        "estimatedRisk": 16.8
+      }
+    },
+    {
+      "file": "architecture-explorer/webview-ui/postcss.config.js",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 11.3
+      }
+    },
+    {
+      "file": "architecture-explorer/webview-ui/package.json",
+      "impact": {
+        "directFiles": [],
+        "indirectFiles": [],
+        "subsystems": [],
+        "estimatedRisk": 14.6
       }
     },
     {
@@ -911,20 +825,7 @@
       }
     },
     {
-      "file": "ownership_analyzer.py",
-      "impact": {
-        "directFiles": [
-          "main.py"
-        ],
-        "indirectFiles": [],
-        "subsystems": [
-          "root"
-        ],
-        "estimatedRisk": 16.8
-      }
-    },
-    {
-      "file": "__pycache__/dependency_graph.cpython-314.pyc",
+      "file": "architecture-explorer/.vscode/tasks.json",
       "impact": {
         "directFiles": [],
         "indirectFiles": [],
@@ -933,177 +834,7 @@
       }
     },
     {
-      "file": "__pycache__/heatmap_engine.cpython-314.pyc",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 14.6
-      }
-    },
-    {
-      "file": "dependency_graph.py",
-      "impact": {
-        "directFiles": [
-          "main.py"
-        ],
-        "indirectFiles": [],
-        "subsystems": [
-          "root"
-        ],
-        "estimatedRisk": 16.8
-      }
-    },
-    {
-      "file": "architecture-explorer/src/extension.ts",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 14.6
-      }
-    },
-    {
-      "file": "main.py",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 14.6
-      }
-    },
-    {
-      "file": ".vscode/tasks.json",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "architecture-explorer/webview-ui/postcss.config.js",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "architecture-explorer/webview-ui/src/App.tsx",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "architecture-explorer/.gitignore",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "llm_generator.py",
-      "impact": {
-        "directFiles": [
-          "main.py"
-        ],
-        "indirectFiles": [],
-        "subsystems": [
-          "root"
-        ],
-        "estimatedRisk": 20.1
-      }
-    },
-    {
-      "file": "architecture-explorer/webview-ui/node_modules/katex/src/fonts/generate_fonts.py",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 1.0
-      }
-    },
-    {
-      "file": "__pycache__/subsystem_detector.cpython-314.pyc",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "architecture-explorer/package-lock.json",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "architecture-explorer/webview-ui/package-lock.json",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 14.6
-      }
-    },
-    {
-      "file": "__pycache__/llm_generator.cpython-314.pyc",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 16.4
-      }
-    },
-    {
-      "file": "architecture-explorer/webview-ui/vite.config.ts",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "architecture-explorer/webview-ui/src/index.css",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "__pycache__/git_miner.cpython-314.pyc",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "architecture-explorer/webview-ui/src/components/Graph.tsx",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 14.6
-      }
-    },
-    {
-      "file": "milestone_finder.py",
+      "file": "subsystem_detector.py",
       "impact": {
         "directFiles": [
           "main.py"
@@ -1125,7 +856,7 @@
       }
     },
     {
-      "file": "architecture.mmd",
+      "file": "architecture-explorer/package.json",
       "impact": {
         "directFiles": [],
         "indirectFiles": [],
@@ -1134,109 +865,24 @@
       }
     },
     {
-      "file": ".vscode/launch.json",
+      "file": "architecture-explorer/webview-ui/src/components/Insights.tsx",
       "impact": {
         "directFiles": [],
         "indirectFiles": [],
         "subsystems": [],
-        "estimatedRisk": 11.3
+        "estimatedRisk": 14.6
       }
     },
     {
-      "file": "architecture-explorer/webview-ui/src/store.ts",
+      "file": "timeline.mmd",
       "impact": {
         "directFiles": [],
         "indirectFiles": [],
         "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "architecture-explorer/.vscode/launch.json",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
-      }
-    },
-    {
-      "file": "mermaid_generator.py",
-      "impact": {
-        "directFiles": [],
-        "indirectFiles": [],
-        "subsystems": [],
-        "estimatedRisk": 11.3
+        "estimatedRisk": 14.6
       }
     }
   ],
-  "riskClusters": [
-    {
-      "name": "Single-Author Bus Factor",
-      "description": "Every tracked file (100%) has primary_author=SaptanshuWanjari with author_concentration=1.0 and bus_factor=1. The entire Python core, all generated artifacts, and the entire VSCode extension share a single point of knowledge failure. Loss of this author halts all maintenance."
-    },
-    {
-      "name": "Generated Artifacts Co-Change With Source",
-      "description": "architecture.json (3 commits, 717+/246-), architecture.mmd (2 commits, 128+/76-), and timeline.mmd (2 commits, 12+/5-) are committed alongside Python source on every change. High churn on derived outputs (architecture.json churn_rate=3.0) inflates diff signal and makes blame/history noisy. Risk: hand-edits to generated files will be silently overwritten on regeneration."
-    },
-    {
-      "name": "Python Module Mega-Commit Coupling",
-      "description": "Commit 1f201f1 changed 10 Python modules and 8 __pycache__ files in a single 'refactor' commit. The analyzers (commit_analyzer, ownership_analyzer, temporal_analyzer, dependency_graph, subsystem_detector, heatmap_engine) are logically independent but evolve as a single unit, suggesting hidden cross-dependencies or missing module boundaries."
-    },
-    {
-      "name": "PyCache Files in Version Control",
-      "description": "9 __pycache__/*.pyc files are tracked and co-change with the Python source on every commit. This indicates a missing .gitignore, bloats the repo (each .pyc is regenerated on every run), and produces misleading co-change/co-edit signals in authorship and churn metrics."
-    },
-    {
-      "name": "VSCode Extension Render-Layer Churn",
-      "description": "Graph.tsx has the highest single-file churn in the extension: 230 insertions and 147 deletions across 2 commits (commit 65e3678 alone: 52 ins / 147 del \u2014 a near full rewrite). Combined with package-lock.json (3647+/140-) churn, the webview rendering surface is unstable and the extension has not yet converged."
-    },
-    {
-      "name": "Untouched / Orphan Modules",
-      "description": "milestone_finder.py and source_validator.py appear in the dependency graph (imported by main.py) and risk heatmap (riskScore=6.5, no reasons) but have touch_frequency=0 in the provided metrics and are absent from all commit file lists. They may be dead code, never-integrated stubs, or pre-existing files outside the analyzed window \u2014 either way they are an unknown in the architecture."
-    }
-  ],
-  "recommendations": [
-    {
-      "action": "Add __pycache__/, *.pyc, node_modules/, and architecture-explorer/webview-ui/node_modules/ to .gitignore and purge from history",
-      "target": "repo root .gitignore (currently absent) and architecture-explorer/.gitignore",
-      "reason": "Tracked __pycache__/.pyc and node_modules/ files dominate co-change signals and obscure real coupling between source modules; cleaning them will make subsystem_detector and dependency_graph outputs meaningful."
-    },
-    {
-      "action": "Move architecture.json, architecture.mmd, timeline.mmd, and arch.md out of version control or mark them as generated and regenerate in CI",
-      "target": "architecture.json, architecture.mmd, timeline.mmd, arch.md",
-      "reason": "These are derived outputs with churn_rate=2.0\u20133.0 and co-change with every Python edit; committing them inflates risk scores (e.g. heatmap_engine riskScore=20.1 is partly from co-edited artifact files) and risks hand-edits being clobbered."
-    },
-    {
-      "action": "Resolve ownership concentration: onboard at least one secondary author or co-maintainer for each top-level subsystem",
-      "target": "main.py, heatmap_engine.py, llm_generator.py, architecture-explorer/src/extension.ts, architecture-explorer/webview-ui/src/components/Graph.tsx",
-      "reason": "All files have bus_factor=1 and author_concentration=1.0; the highest-risk files (heatmap_engine.py, llm_generator.py, riskScore=20.1) are also the most touched, making the bus factor the dominant architectural risk."
-    },
-    {
-      "action": "Split the mega-refactor commit pattern: enforce one-concern-per-commit for Python analyzers",
-      "target": "git workflow around commit_analyzer.py, ownership_analyzer.py, temporal_analyzer.py, dependency_graph.py, subsystem_detector.py, heatmap_engine.py",
-      "reason": "All analyzers were modified together in commit 1f201f1 (487+/48-); if their boundaries are real, they should evolve independently. If not, consolidate them into a single analyzer module rather than maintaining the illusion of modularity."
-    },
-    {
-      "name": "Investigate milestone_finder.py and source_validator.py",
-      "action": "Confirm whether milestone_finder.py and source_validator.py are active in the pipeline or stale; remove if unused, document if used",
-      "target": "milestone_finder.py, source_validator.py",
-      "reason": "They are imported by main.py per the dependency graph but have zero touches in the analyzed commit window \u2014 an unresolved architectural unknown that distorts layer counts and subsystem completeness."
-    },
-    {
-      "action": "Stabilize the webview rendering surface by adding component-level tests for Graph.tsx and a Mermaid render contract",
-      "target": "architecture-explorer/webview-ui/src/components/Graph.tsx",
-      "reason": "Graph.tsx had 230+/147- churn across two commits and was the explicit subject of a 'migrate to mermaid' rework; without a render contract the same instability will recur."
-    },
-    {
-      "action": "Define a clear interface boundary between the Python pipeline and the VSCode extension (e.g. JSON schema or stdin/stdout contract on extension.ts spawn)",
-      "target": "architecture-explorer/src/extension.ts and main.py",
-      "reason": "The extension and the Python core share no file but share ownership and intent; an explicit contract prevents the two subsystems from drifting (e.g. timeline.mmd was updated in both the Python-only and extension-touching commits)."
-    },
-    {
-      "action": "Demote __pycache__/*.pyc, *.pyc, and architecture-explorer/webview-ui/node_modules/ from risk heatmap inputs",
-      "target": "heatmap_engine.py (its input filtering)",
-      "reason": "The current heatmap weights generated/cache files heavily; filtering them would surface the true source-level risk distribution (currently dominated by ownership concentration on active source)."
-    }
-  ]
+  "riskClusters": [],
+  "recommendations": []
 }

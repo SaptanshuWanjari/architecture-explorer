@@ -8,6 +8,10 @@ export function requestData() {
   vscode.postMessage({ type: 'requestData' });
 }
 
+export function runAnalysis() {
+  vscode.postMessage({ type: 'runAnalysis' });
+}
+
 // Ensure acquireVsCodeApi works in standard browser during dev by mocking
 function acquireVsCodeApi() {
   if (typeof (window as any).acquireVsCodeApi === 'function') {

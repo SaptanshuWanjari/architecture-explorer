@@ -1,123 +1,98 @@
 flowchart TD
-    classDef entry fill:#1e3a8a,stroke:#1e40af,color:#ffffff,stroke-width:2px
-    classDef acquisition fill:#0891b2,stroke:#0e7490,color:#ffffff,stroke-width:2px
-    classDef analysis fill:#7c3aed,stroke:#6d28d9,color:#ffffff,stroke-width:2px
-    classDef output fill:#db2777,stroke:#be185d,color:#ffffff,stroke-width:2px
-    classDef extension fill:#ea580c,stroke:#c2410c,color:#ffffff,stroke-width:2px
-    classDef webview fill:#16a34a,stroke:#15803d,color:#ffffff,stroke-width:2px
-    classDef artifact fill:#ca8a04,stroke:#a16207,color:#ffffff,stroke-width:2px
-    classDef risk fill:#dc2626,stroke:#991b1b,color:#ffffff,stroke-width:2px,stroke-dasharray: 5 5
 
-    main["main.py<br/>Entry / Orchestrator<br/><i>10 outbound edges</i>"]:::entry
+    subgraph Python["Python Analysis Backend"]
+        Main["main.py\nOrchestrator"]
+        GitMiner["git_miner.py\nData Acquisition"]
 
-    subgraph GIT["Git History Ingestion"]
-        git_miner["git_miner.py<br/>subprocess + json"]:::acquisition
-    end
-
-    subgraph ANALYSIS["Analysis Layer (Modular Analyzers)"]
-        commit_analyzer["commit_analyzer.py"]:::analysis
-        dependency_graph["dependency_graph.py"]:::analysis
-        ownership_analyzer["ownership_analyzer.py"]:::analysis
-        temporal_analyzer["temporal_analyzer.py"]:::analysis
-        subsystem_detector["subsystem_detector.py"]:::analysis
-        heatmap_engine["heatmap_engine.py"]:::analysis
-        source_validator["source_validator.py<br/><i>orphan: 0 touches</i>"]:::analysis
-        milestone_finder["milestone_finder.py<br/><i>orphan: 0 touches</i>"]:::analysis
-    end
-
-    subgraph OUTPUT["Output / Generation Layer"]
-        mermaid_gen["mermaid_generator.py"]:::output
-        llm_gen["llm_generator.py"]:::output
-    end
-
-    subgraph ARTIFACTS["Generated Architecture Artifacts"]
-        arch_json["architecture.json<br/><i>churn_rate=3.0</i>"]:::artifact
-        arch_mmd["architecture.mmd"]:::artifact
-        timeline_mmd["timeline.mmd"]:::artifact
-        arch_md["arch.md"]:::artifact
-    end
-
-    subgraph VSEXT["VSCode Extension Host (Node/TS)"]
-        extension["extension.ts<br/>Host side"]:::extension
-        ext_pkg["package.json / tsconfig.json"]:::extension
-    end
-
-    subgraph WEBVIEW["Webview UI (React/TypeScript SPA)"]
-        webview_app["App.tsx / main.tsx"]:::webview
-        webview_bridge["vscode.ts<br/>host bridge"]:::webview
-        store["store.ts"]:::webview
-        subgraph COMPONENTS["React Components"]
-            graph_cmp["Graph.tsx<br/><i>230 ins / 147 del</i>"]:::webview
-            hotspots["Hotspots.tsx"]:::webview
-            insights["Insights.tsx"]:::webview
-            risk_summary["RiskSummary.tsx"]:::webview
+        subgraph Analyzers["Analysis / Computation"]
+            SubsystemDet["subsystem_detector.py"]
+            Milestone["milestone_finder.py"]
+            Validator["source_validator.py"]
+            Commit["commit_analyzer.py"]
+            Ownership["ownership_analyzer.py"]
+            Temporal["temporal_analyzer.py"]
+            DepGraph["dependency_graph.py"]
+            Heatmap["heatmap_engine.py"]
         end
-        build_tooling["vite + tailwind + postcss"]:::webview
+
+        LLM["llm_generator.py\nAI / External Service"]
+        Mermaid["mermaid_generator.py\nPresentation / Serialization"]
     end
 
-    subgraph RISKS["Architectural Smells / Risk Clusters"]
-        risk_bus["Single-Author Bus Factor<br/>bus_factor=1 (100%)"]:::risk
-        risk_artifact["Generated Artifacts Co-Change<br/>with source (inflated churn)"]:::risk
-        risk_mega["Python Mega-Commit Coupling<br/>10 modules in 1 commit"]:::risk
-        risk_pycache["__pycache__/ in VCS<br/>9 tracked .pyc files"]:::risk
-        risk_render["Graph.tsx Render Instability<br/>near full rewrite"]:::risk
-        risk_orphan["Orphan Modules<br/>milestone_finder, source_validator"]:::risk
+    subgraph Artifacts["Output Artifact Layer"]
+        ArchJSON["architecture.json"]
+        ArchMMD["architecture.mmd"]
+        TimeMMD["timeline.mmd"]
     end
 
-    main -->|imports| git_miner
-    main -->|imports| commit_analyzer
-    main -->|imports| dependency_graph
-    main -->|imports| ownership_analyzer
-    main -->|imports| temporal_analyzer
-    main -->|imports| subsystem_detector
-    main -->|imports| heatmap_engine
-    main -->|imports| source_validator
-    main -->|imports| milestone_finder
-    main -->|imports| mermaid_gen
-    main -->|imports| llm_gen
+    subgraph Extension["VS Code Extension Host"]
+        ExtHost["extension.ts\nActivation Entry"]
+    end
 
-    git_miner -->|raw git data| commit_analyzer
-    git_miner -->|raw git data| ownership_analyzer
-    git_miner -->|raw git data| temporal_analyzer
-    git_miner -->|raw git data| subsystem_detector
+    subgraph Webview["Webview UI"]
+        Bridge["vscode.ts\nBridge / IPC"]
+        Store["store.ts\nState Management"]
+        App["App.tsx"]
 
-    commit_analyzer --> mermaid_gen
-    dependency_graph --> mermaid_gen
-    ownership_analyzer --> mermaid_gen
-    temporal_analyzer --> mermaid_gen
-    subsystem_detector --> mermaid_gen
-    heatmap_engine --> mermaid_gen
-    commit_analyzer --> llm_gen
-    ownership_analyzer --> llm_gen
-    temporal_analyzer --> llm_gen
+        subgraph Components["UI Components"]
+            Graph["Graph.tsx"]
+            Hotspots["Hotspots.tsx"]
+            Insights["Insights.tsx"]
+            Risk["RiskSummary.tsx"]
+        end
+    end
 
-    mermaid_gen --> arch_mmd
-    mermaid_gen --> arch_json
-    llm_gen --> arch_md
-    llm_gen --> timeline_mmd
-    heatmap_engine --> arch_json
+    subgraph Editor["Editor & Build Config"]
+        VSCode[".vscode\npackage.json\ntsconfig"]
+    end
 
-    arch_json -.->|co-change every commit| main
-    arch_mmd -.->|regenerated, not hand-authored| mermaid_gen
-    timeline_mmd -.->|regenerated| llm_gen
+    GitMiner --> Main
 
-    extension -->|spawns / embeds| webview_bridge
-    ext_pkg --> extension
-    webview_bridge --> webview_app
-    webview_app --> store
-    webview_app --> graph_cmp
-    webview_app --> hotspots
-    webview_app --> insights
-    webview_app --> risk_summary
-    build_tooling --> webview_app
+    Main --> SubsystemDet
+    Main --> Milestone
+    Main --> Validator
+    Main --> Commit
+    Main --> Ownership
+    Main --> Temporal
+    Main --> DepGraph
+    Main --> Heatmap
+    Main --> LLM
+    Main --> Mermaid
 
-    arch_json -.->|consumed by| graph_cmp
-    arch_json -.->|consumed by| hotspots
-    arch_json -.->|consumed by| risk_summary
+    Heatmap -. "co-change data" .-> LLM
 
-    risk_bus -.->|affects all| main
-    risk_artifact -.->|inflates churn| arch_json
-    risk_mega -.->|couples| commit_analyzer
-    risk_pycache -.->|bloats repo| git_miner
-    risk_render -.->|unstable| graph_cmp
-    risk_orphan -.->|unknown status| milestone_finder
+    Mermaid --> ArchJSON
+    Mermaid --> ArchMMD
+    Mermaid --> TimeMMD
+
+    LLM --> ArchJSON
+
+    ArchJSON --> ExtHost
+    ArchMMD --> ExtHost
+    TimeMMD --> ExtHost
+
+    ExtHost -->|postMessage| Bridge
+
+    Bridge --> Store
+    Store --> App
+
+    App --> Graph
+    App --> Hotspots
+    App --> Insights
+    App --> Risk
+
+    Graph -. "reads .mmd" .-> ArchMMD
+    Graph -. "reads .json" .-> ArchJSON
+
+    VSCode -. configures .-> Extension
+    VSCode -. configures .-> Webview
+    VSCode -. configures .-> Python
+
+    classDef risk fill:#ffd6d6,stroke:#c00,stroke-width:2px;
+
+    class ArchJSON risk;
+    class ExtHost risk;
+    class Graph risk;
+    class GitMiner risk;
+    class LLM risk;
+    class Heatmap risk;
