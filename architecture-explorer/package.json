@@ -12,13 +12,16 @@
   "activationEvents": [
     "onCommand:architecture-explorer.showGraph"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SaptanshuWanjari/architecture-explorer.git"
+  },
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "architecture-explorer.showGraph",
-        "title": "Architecture Explorer: Show Graph",
-        "icon": "resources/icon.svg"
+        "title": "Architecture Explorer: Show Graph"
       }
     ]
   },
