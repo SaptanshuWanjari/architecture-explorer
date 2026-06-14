@@ -134,7 +134,7 @@ class ArchitectureExplorerPanel {
     }
 
     const workspacePath = workspaceFolders[0].uri.fsPath;
-    const scriptPath = path.join(this._extensionUri.fsPath, '..', 'main.py');
+    const scriptPath = path.join(this._extensionUri.fsPath, 'backend', 'main.py');
     
     this._panel.webview.postMessage({ type: 'analysisLog', message: `Starting analysis in ${workspacePath}...` });
     this._panel.webview.postMessage({ type: 'analysisLog', message: `Executing: python ${scriptPath} ${workspacePath}` });
